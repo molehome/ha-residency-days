@@ -30,6 +30,14 @@ def test_services_documented() -> None:
             assert field in en["services"][name]["fields"], f"{name}.{field}"
 
 
+def test_icons_cover_entities_and_services() -> None:
+    en = json.loads((COMP / "translations" / "en.json").read_text())
+    icons = json.loads((COMP / "icons.json").read_text())
+    for platform, keys in en["entity"].items():
+        assert set(keys) == set(icons["entity"][platform]), platform
+    assert set(yaml.safe_load((COMP / "services.yaml").read_text())) == set(icons["services"])
+
+
 def test_docs_up_to_date(tmp_path) -> None:
     files = [ROOT / "docs" / "jurisdictions.md", ROOT / "docs" / "sources.md", ROOT / "README.md"]
     before = [f.read_text() for f in files]

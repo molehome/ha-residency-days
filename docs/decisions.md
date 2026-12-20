@@ -77,3 +77,6 @@ The official sources count only days that include an overnight stay, so these ru
 
 **D21. Rewrite history once to remove a personal email address** (2026-12-20) - accepted.
 The initial commit's author email was replaced with the maintainer's GitHub no-reply address, and `main` was force-pushed during a brief, deliberate pause of the `protect-main` ruleset. Commit ids changed; file contents did not. This is a one-off: history on `main` is otherwise never rewritten.
+
+**D22. Current country state is the ISO code, not the name** (2026-12-20) - accepted.
+Codes are stable and language-independent, so automations such as "country is not GB" keep working. The full name is in the `country_name` attribute, and the example dashboard displays that.
