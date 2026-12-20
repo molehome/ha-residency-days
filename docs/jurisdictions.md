@@ -1153,7 +1153,7 @@ Notes:
 
 - The day you enter and the day you leave both count.
 - Monaco, San Marino and Vatican City are not members but have open borders with the area, so days there are counted as inside it.
-- Cyprus and Ireland are not in the Schengen area. Cyprus is expected to join; this file will get a new member entry when it does.
+- Cyprus and Ireland are not in the Schengen area. On 1 December 2026 the European Commission concluded that Cyprus meets the conditions to join; the Council must still decide unanimously, and 1 July 2027 has been reported as the target. This file will get a new member entry, with its date, once the decision is made.
 - Days spent under a national long-stay visa or residence permit of a Schengen state do not count; exclude them with the residency_days.exclude_days action.
 
 Sources:
@@ -1458,11 +1458,13 @@ Notes:
 - Any part of a day in the US counts as a day.
 - US citizens and green card holders are taxed as US persons whatever their day count; add US to your citizenships, or answer the green card question, and this shows as resident by status.
 - Days that do not count (commuting from Canada or Mexico, transit of under 24 hours, a medical condition that arose in the US, exempt students, teachers and diplomats) can be excluded with the residency_days.exclude_days action.
+- For US citizens and green card holders living abroad, full days outside the US in the last 12 months are also shown, for the foreign earned income exclusion's physical presence test (330 full days in 12 consecutive months). A full day is midnight to midnight with no time in the US; travel days and days with time over international waters do not count, so days with a gap in the location record are not counted either. The IRS lets you choose any 12-month window; this one ends today.
 - The closer connection exception can still apply below 183 days in the current year (IRS Form 8840).
 
 Sources:
 
 - <https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test>
+- <https://www.irs.gov/individuals/international-taxpayers/foreign-earned-income-exclusion-physical-presence-test>
 - <https://taxsummaries.pwc.com/united-states/individual/residence>
 
 ### Uruguay (`uy`)

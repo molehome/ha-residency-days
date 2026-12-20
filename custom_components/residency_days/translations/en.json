@@ -119,8 +119,8 @@
   },
   "issues": {
     "location_gap": {
-      "title": "No location recorded for {person}",
-      "description": "Residency Days has not recorded a location for {person} in over {hours} hours (source: {source}). Day counts may be incomplete. Check the phone is reporting location (data roaming abroad), or add the missing days with the residency_days.add_manual_days action."
+      "title": "No current location for {person}",
+      "description": "Residency Days has no current location for {person} (source: {source}, last heard from {last_heard}). Either nothing has been recorded for over {hours} hours, or the phone has stopped reporting. Abroad, the usual cause is data roaming being off: the phone keeps showing the last country it reported, so Residency Days stops recording it after 12 hours (24 at home). Check the phone, then add any missing days with the Add manual days action."
     },
     "suggest_rule": {
       "title": "Count {person}'s days for {jurisdiction}?",

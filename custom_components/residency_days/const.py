@@ -20,7 +20,11 @@ DEFAULT_SUGGEST_DAYS: Final = 30
 SAMPLE_INTERVAL_MINUTES: Final = 60
 CHANGE_CHECK_SECONDS: Final = 60  # GPS updates faster than countries change
 MIN_RECORD_SPACING_MINUTES: Final = 55
-MAX_GAP_HOURS: Final = 36  # an observation is assumed to hold at most this long
+MAX_GAP_HOURS: Final = 12  # a reading holds across a silent gap only if the same country follows within this
+# A source not heard from for this long is stale: its last country is not recorded again (a phone abroad with
+# no data keeps reporting where it last was).
+STALE_AWAY_HOURS: Final = 12
+STALE_HOME_HOURS: Final = 24
 MAX_GPS_ACCURACY_M: Final = 50_000
 
 DB_FILENAME: Final = "residency_days.db"

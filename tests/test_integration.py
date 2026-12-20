@@ -470,3 +470,52 @@ async def test_adding_days_guide_example(hass: HomeAssistant) -> None:
     )
     day = out["days"][0]
     assert day["midnight"] is None and set(day["countries"]) == {"GB", "US"}
+
+
+async def test_silent_phone_abroad_is_not_recorded(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Lesson from the bespoke tracker (its D10): a phone abroad with no data keeps showing its last country."""
+    from homeassistant.helpers import device_registry as dr
+
+    # The person follows a phone tracker; the phone also has a battery sensor.
+    entry = await _setup(hass, {**DUBLIN, "source": "device_tracker.alex_phone"}, ["ie"])
+    phone = MockConfigEntry(domain="mobile_app")
+    phone.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=phone.entry_id, identifiers={("mobile_app", "x")})
+    ent_reg = er.async_get(hass)
+    ent_reg.async_get_or_create(
+        "device_tracker", "mobile_app", "alex_phone", device_id=device.id, suggested_object_id="alex_phone"
+    )
+    ent_reg.async_get_or_create(
+        "sensor", "mobile_app", "alex_battery", device_id=device.id, suggested_object_id="alex_battery"
+    )
+    hass.states.async_set("device_tracker.alex_phone", "not_home", DUBLIN)
+    coord = entry.runtime_data
+    store = coord.store
+    gap = ent_reg.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_location_gap")
+
+    # 10 hours of silence from the tracker, but the battery sensor keeps reporting: still fresh.
+    for _ in range(10):
+        freezer.tick(timedelta(hours=1))
+        hass.states.async_set("sensor.alex_battery", "80", force_update=True)
+        await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert not coord.source_stale
+    count = await hass.async_add_executor_job(store.count_observations, PERSON)
+
+    # Now nothing at all for 13 hours: stale, nothing more recorded, and the gap sensor says so.
+    freezer.tick(timedelta(hours=13))
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert coord.source_stale
+    assert await hass.async_add_executor_job(store.count_observations, PERSON) == count
+    assert hass.states.get(gap).state == "on"
+    assert hass.states.get(gap).attributes["source_stale"] is True
+
+    # The phone reports again: recording resumes.
+    hass.states.async_set(
+        PERSON, "not_home", {"friendly_name": "Alex", **DUBLIN, "source": "device_tracker.alex_phone"}
+    )
+    await coord.async_refresh()
+    await hass.async_block_till_done()
+    assert not coord.source_stale
+    assert await hass.async_add_executor_job(store.count_observations, PERSON) == count + 1

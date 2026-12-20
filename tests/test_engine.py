@@ -15,6 +15,7 @@ from custom_components.residency_days.engine.evaluate import (
     LIMIT_EXCEEDED,
     NEEDS_FACTS,
     NOT_APPLICABLE,
+    RESIDENT_BY_STATUS,
     THRESHOLD_MET,
     WITHIN_LIMIT,
     Evaluator,
@@ -86,18 +87,50 @@ def test_periods() -> None:
 # -- timeline --------------------------------------------------------------
 
 
+def hourly(start: datetime, hours: int, country: str, tz: str) -> list[Observation]:
+    return [Observation(start + timedelta(hours=h), country, tz) for h in range(hours)]
+
+
 def test_midnight_and_any_part() -> None:
     lon = ZoneInfo("Europe/London")
     dub = ZoneInfo("Europe/Dublin")
-    obs = [
-        Observation(datetime(2025, 3, 1, 8, tzinfo=lon), "GB", "Europe/London"),
-        Observation(datetime(2025, 3, 1, 20, tzinfo=dub), "IE", "Europe/Dublin"),
-    ]
-    days = build_days(obs, datetime(2025, 3, 3, 12, tzinfo=UTC))
+    obs = hourly(datetime(2025, 3, 1, 0, 30, tzinfo=lon), 10, "GB", "Europe/London")
+    obs += hourly(datetime(2025, 3, 1, 12, 0, tzinfo=dub), 60, "IE", "Europe/Dublin")
+    days = build_days(obs, datetime(2025, 3, 3, 23, tzinfo=UTC))
     assert days[date(2025, 3, 1)].any_part == {"GB", "IE"}
     assert days[date(2025, 3, 1)].midnight == "IE"
     assert days[date(2025, 3, 2)].full_day == "IE"
     assert days[date(2025, 3, 2)].complete
+
+
+def test_overnight_flight_midnight_is_in_transit() -> None:
+    """Lessons from the bespoke tracker (its D54): an overnight flight's midnight is in no country,
+    and the landing day does not count for the country left the day before."""
+    sea, lon = ZoneInfo("America/Los_Angeles"), ZoneInfo("Europe/London")
+    # In Seattle until 13:00 on 3 Oct, airborne overnight, in London from 07:00 on 4 Oct.
+    obs = hourly(datetime(2026, 10, 1, 0, 30, tzinfo=sea), 61, "US", "America/Los_Angeles")
+    obs += hourly(datetime(2026, 10, 4, 7, 0, tzinfo=lon), 40, "GB", "Europe/London")
+    days = build_days(obs, datetime(2026, 10, 5, 23, tzinfo=UTC))
+    assert days[date(2026, 10, 3)].any_part == {"US"}
+    assert days[date(2026, 10, 3)].midnight is None
+    assert days[date(2026, 10, 4)].any_part == {"GB"}
+    assert days[date(2026, 10, 4)].midnight == "GB"
+
+
+def test_short_same_country_gap_holds_long_silence_does_not() -> None:
+    obs = hourly(datetime(2025, 1, 1, 0, 30, tzinfo=UTC), 20, "FR", "UTC")
+    obs += hourly(datetime(2025, 1, 2, 4, 0, tzinfo=UTC), 10, "FR", "UTC")  # 9h silent overnight
+    obs += hourly(datetime(2025, 1, 4, 12, 0, tzinfo=UTC), 2, "FR", "UTC")  # silent for two days
+    days = build_days(obs, datetime(2025, 1, 4, 14, tzinfo=UTC))
+    assert days[date(2025, 1, 1)].midnight == "FR"
+    assert date(2025, 1, 3) not in days
+
+
+def test_last_reading_holds_only_briefly() -> None:
+    obs = [Observation(datetime(2025, 1, 1, 12, tzinfo=UTC), "FR", "UTC")]
+    days = build_days(obs, datetime(2025, 1, 10, tzinfo=UTC))
+    assert days[date(2025, 1, 1)].midnight is None
+    assert date(2025, 1, 2) not in days
 
 
 def test_full_day_drops_arrival_and_departure() -> None:
@@ -109,13 +142,6 @@ def test_full_day_drops_arrival_and_departure() -> None:
     full = [d for d, r in days.items() if r.full_day == "CN"]
     assert full == [date(2025, 5, 2)]
     assert {d for d, r in days.items() if "CN" in r.any_part} == {date(2025, 5, i) for i in (1, 2, 3)}
-
-
-def test_gap_beyond_max_is_unknown() -> None:
-    obs = [Observation(datetime(2025, 1, 1, 12, tzinfo=UTC), "FR", "UTC")]
-    days = build_days(obs, datetime(2025, 1, 10, tzinfo=UTC), max_gap=timedelta(hours=36))
-    assert "FR" in days[date(2025, 1, 2)].any_part
-    assert date(2025, 1, 4) not in days
 
 
 def test_manual_travel_day_keeps_both_countries() -> None:
@@ -441,3 +467,29 @@ def test_every_rule_has_an_official_or_secondary_source(rules) -> None:
         assert rule.verification in {"official", "secondary"}
         assert rule.last_reviewed is not None
         assert all(s.startswith("https://") for s in rule.sources)
+
+
+def test_us_citizen_full_days_outside(rules) -> None:
+    """US citizens abroad: full days outside the US for the FEIE physical presence test (the bespoke tracker's
+    Form 2555 figure). Travel days and days with gaps are not full days outside."""
+    days = stay({}, "GB", date(2025, 12, 21), 365)
+    days = stay(days, "US", date(2026, 7, 1), 10)
+    days[date(2026, 7, 11)].any_part.add("GB")  # flew home: part of the day in the US
+    days[date(2026, 7, 11)].any_part.add("US")
+    days[date(2026, 9, 1)].complete = False  # a gap in the record
+    ev = Evaluator(days, date(2026, 12, 20), {"citizenships": ["US", "GB"]})
+    res = ev.evaluate(rules["us"])
+    assert res.status == RESIDENT_BY_STATUS
+    assert res.days_to_threshold is None
+    assert res.extra["full_days_outside"] == 365 - 10 - 1 - 1
+    assert res.extra["full_days_outside_needed"] == 330
+    assert res.extra["full_days_outside_untracked"] == 0
+
+
+def test_transit_midnights_and_points_to_check(rules) -> None:
+    days = stay({}, "GB", date(2026, 4, 6), 100)
+    days[date(2026, 5, 1)].midnight = None  # overnight flight out
+    res = Evaluator(days, date(2026, 7, 14), {"uk_resident_prior_3_years": True, "uk_ties": 1}).evaluate(rules["gb"])
+    assert res.extra["transit_midnights"] == 1
+    points = res.as_dict()["points_to_check"]
+    assert any("1 midnight in transit" in p for p in points)

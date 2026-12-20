@@ -86,3 +86,16 @@ Someone who installs in December would otherwise see a reassuring "below thresho
 
 **D24. The latest whole-day manual entry wins** (2026-12-20) - accepted, fixes a bug found before release.
 Previously, two whole-day entries for the same date in different countries were both kept, and which one counted depended on database order (in practice, alphabetical by country). Now a new whole-day entry replaces earlier ones, and part days are applied after whole days. This makes "home country first, then trips on top" work as documented in `docs/adding-days.md`.
+
+**D25. Lessons from the maintainer's own tracker** (2026-12-20) - accepted.
+Residency Days started from a bespoke tracker built the day before. Its edge cases were reviewed and carried over:
+
+- *Overnight journeys* (its D54): a gap between readings in two different countries is time in transit, so an overnight flight's midnight counts for no country and the landing day does not count for the country left. Previously each reading held until the next, for up to 36 hours, which put an overnight flight's midnight in the departure country.
+- *A silent phone abroad* (its D10): a phone with data roaming off keeps showing its last country. Readings are no longer recorded once the phone has been silent for 12 hours (24 at home), judged by the newest report from the source, its tracker or any entity on the same device (a battery sensor keeps a phone sitting in a hotel from looking silent). The gap sensor turns on straight away. Same-country gaps hold for at most 12 hours (was 36).
+- *Full days outside the US* (its Form 2555 figure): for US citizens abroad the substantial presence test is moot, so the US result now also shows full days outside the US in the last 12 months for the FEIE physical presence test (330).
+- *Points to check* (its accountant reports, D38): every result lists what an adviser should look at, including midnights in transit and days entered by hand. The transit exception is flagged, not applied (its D39).
+- *Local dates* (its D55): manual days are local calendar dates where you were, which the guide now says, since booking feeds often use UTC.
+- *Android* (its D9): a geocoded sensor's literal `"null"` time zone is ignored, and a country code must be two letters.
+- *Cyprus and Schengen* (its D13): still excluded; the note now records the Commission's 1 December 2026 conclusion.
+
+Not carried over, because they are specific to that tracker: bookings and TripIt as secondary evidence, per-person home assumptions, and emailed reports.

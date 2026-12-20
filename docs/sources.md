@@ -133,7 +133,7 @@ years keep being counted by the rule that applied then.
 | Ukraine (`ua`) | secondary | 2026-12-20 | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/ukraine/individual/residence) |
 | United Arab Emirates (`ae`) | official | 2026-12-20 | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/United-Arab-Emirates/Individual/Residence)<br>[uaelegislation.gov.ae](https://uaelegislation.gov.ae/en/legislations/1574/download) |
 | United Kingdom (`gb`) | official | 2026-12-20 | [gov.uk](https://www.gov.uk/government/publications/rdr3-statutory-residence-test-srt)<br>[taxsummaries.pwc.com](https://taxsummaries.pwc.com/united-kingdom/individual/residence) |
-| United States (`us`) | official | 2026-12-20 | [irs.gov](https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test)<br>[taxsummaries.pwc.com](https://taxsummaries.pwc.com/united-states/individual/residence) |
+| United States (`us`) | official | 2026-12-20 | [irs.gov](https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test)<br>[irs.gov](https://www.irs.gov/individuals/international-taxpayers/foreign-earned-income-exclusion-physical-presence-test)<br>[taxsummaries.pwc.com](https://taxsummaries.pwc.com/united-states/individual/residence) |
 | Uruguay (`uy`) | secondary | 2026-12-20 | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/uruguay/individual/residence) |
 | Vietnam (`vn`) | secondary | 2026-12-20 | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/vietnam/individual/residence) |
 | Zambia (`zm`) | secondary | 2026-12-20 | [taxsummaries.pwc.com](https://taxsummaries.pwc.com/zambia/individual/residence) |

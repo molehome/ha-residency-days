@@ -67,6 +67,36 @@ class RuleResult:
         out = asdict(self)
         for key in ("period_start", "period_end"):
             out[key] = out[key].isoformat()
+        out["points_to_check"] = self.points_to_check()
+        return out
+
+    def points_to_check(self) -> list[str]:
+        """Things an adviser should look at before relying on this result."""
+
+        def n(k: int, word: str) -> str:
+            return f"{k} {word}{'' if k == 1 else 's'}"
+
+        out = []
+        if self.untracked_days:
+            out.append(f"{n(self.untracked_days, 'day')} before tracking began with nothing entered.")
+        if self.incomplete_days:
+            out.append(f"{n(self.incomplete_days, 'day')} with gaps in the location record.")
+        if transit := self.extra.get("transit_midnights"):
+            out.append(
+                f"{n(transit, 'midnight')} in transit (an overnight journey). Not counted for any country;"
+                " check whether a transit rule applies."
+            )
+        if manual := self.extra.get("manual_days"):
+            out.append(f"{n(manual, 'day')} entered by hand. Keep the evidence (bookings, boarding passes).")
+        if self.deemed_days:
+            out.append(f"{n(self.deemed_days, 'day')} added by the UK deeming rule.")
+        if self.status == NEEDS_FACTS:
+            out.append("Some questions for this jurisdiction are unanswered, so the result is undecided.")
+        if self.extra.get("full_days_outside_untracked"):
+            out.append(
+                f"The 12-month window for full days outside includes "
+                f"{n(self.extra['full_days_outside_untracked'], 'day')} before tracking began."
+            )
         return out
 
 
@@ -433,7 +463,7 @@ class Evaluator:
                 result.threshold_days = 183
                 # Count down to the 183-day automatic test only while the outcome is still open.
                 result.days_to_threshold = None if status == THRESHOLD_MET else max(0, 183 - days)
-                return self._finish(result, earliest)
+                return self._finish(result, earliest, rule)
             if ttype == "threshold":
                 res, value, need = self._threshold(rule, version, period, test)
             elif ttype == "lookback":
@@ -468,11 +498,43 @@ class Evaluator:
         if primary_need is not None and primary_value is not None:
             result.threshold_days = primary_need
             result.days_to_threshold = max(0, primary_need - int(primary_value))
-        if result.status == THRESHOLD_MET:
+        if result.status in (THRESHOLD_MET, RESIDENT_BY_STATUS):
             result.days_to_threshold = None
-        return self._finish(result, earliest)
+        return self._finish(result, earliest, rule)
 
-    def _finish(self, result: RuleResult, earliest: date) -> RuleResult:
+    def _full_days_outside(self, rule: Rule, as_of: date) -> dict[str, Any]:
+        spec = rule.outside or {}
+        win = spec["window_days"]
+        start = as_of - timedelta(days=win - 1)
+        n = 0
+        for i in range(win):
+            d = start + timedelta(days=i)
+            rec = self.days.get(d)
+            # A full day outside: the whole day is accounted for and none of it was in the territory.
+            if rec is not None and rec.complete and not (rec.any_part & rule.territory_on(d)):
+                n += 1
+        return {
+            "full_days_outside": n,
+            "full_days_outside_needed": spec["at_least"],
+            "full_days_outside_label": spec["label"],
+            "full_days_outside_window_start": start.isoformat(),
+            "full_days_outside_untracked": self.untracked(start, as_of),
+        }
+
+    def _finish(self, result: RuleResult, earliest: date, rule: Rule) -> RuleResult:
+        period = Period(result.period_start, result.period_end)
+        if result.day_definition == "midnight":
+            # Days with a known location but no country at midnight: an overnight journey (transit).
+            result.extra["transit_midnights"] = sum(
+                1
+                for d in period.days()
+                if d <= self.today and (rec := self.days.get(d)) and rec.any_part and rec.midnight is None
+            )
+        result.extra["manual_days"] = sum(
+            1 for d in period.days() if d <= self.today and (rec := self.days.get(d)) and rec.manual
+        )
+        if rule.outside:
+            result.extra.update(self._full_days_outside(rule, min(result.period_end, self.today)))
         result.untracked_days = self.untracked(earliest, result.period_end)
         # Only flag missing history when it is enough to change the outcome.
         gap = result.days_to_threshold

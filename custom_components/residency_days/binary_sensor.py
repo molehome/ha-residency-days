@@ -23,7 +23,7 @@ async def async_setup_entry(
 
 
 class LocationGapSensor(ResidencyEntity, BinarySensorEntity):
-    """On when no location has been recorded for longer than the alert threshold."""
+    """On when no location has been recorded for too long, or the phone has stopped reporting."""
 
     _attr_translation_key = "location_gap"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
@@ -41,6 +41,8 @@ class LocationGapSensor(ResidencyEntity, BinarySensorEntity):
         d = self.coordinator.data
         return {
             "last_seen": d.last_seen.isoformat() if d.last_seen else None,
+            "last_heard": d.last_heard.isoformat() if d.last_heard else None,
+            "source_stale": d.source_stale,
             "threshold_hours": self.coordinator.gap_hours,
             "source_entity": self.coordinator.source_entity,
         }

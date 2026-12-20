@@ -22,7 +22,7 @@ For each tracked person:
 | `sensor.<person>_residency_schengen_area_90_180_days_used` / `_remaining` | Days used and left in the rolling 180-day window |
 | `binary_sensor.<person>_residency_location_data_gap` | On when no location has been recorded for too long (also raises a Repairs issue) |
 
-Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
+Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `transit_midnights` (midnight rules), `full_days_outside` (US), `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
 
 ## Jurisdictions
 
@@ -75,7 +75,9 @@ Under **Configure** you can change all of this, the gap-alert threshold, and ans
 
 **Fill in your history.** Many tests look back further than the day you install: the UK tax year starts on 6 April, Ireland's second test and the US test look back one and two years, and Schengen looks back 180 days. Until those days are filled in, a test that isn't met shows `incomplete_history` with an `untracked_days` count, rather than a reassuring "below threshold". Add earlier stays with the **Add manual days** action: your home country for the whole period first, then each trip on top. [docs/adding-days.md](docs/adding-days.md) has a worked example, including travel days and overnight flights. The status only changes to `incomplete_history` when the missing days could change the result.
 
-The location is sampled every hour and whenever the source changes country. Each sample is assumed to hold until the next one, for up to 36 hours; after that the time is unknown and shows up as `incomplete_days`.
+The location is sampled every hour and whenever the source changes country. A reading holds until the next one only when both are in the same country and less than 12 hours apart. Between two different countries, the time is treated as **in transit**: a midnight spent on an overnight flight counts for no country, and the day you land doesn't count for the country you left. Longer silences are unknown and show up as `incomplete_days`.
+
+If the phone stops reporting (no data roaming abroad is the usual cause), it keeps showing the last country it knew. Residency Days notices: once nothing from the phone, its tracker or any other sensor on the same device (such as the battery level) has been heard for 12 hours (24 at home), it stops recording, and the **Location data gap** sensor turns on so you can fix it while you're still travelling.
 
 ## Example dashboard
 

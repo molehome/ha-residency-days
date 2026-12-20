@@ -54,6 +54,8 @@ cards:
       **{{ a.jurisdiction }}**: {{ days(s.state) }} in {{ a.period }}, {{ labels.get(a.status, a.status | replace('_', ' ')) }}
       {%- if a.status == 'threshold_met' and met %} ({{ met.label }}){% endif %}
       {%- if a.days_to_threshold %} ({% if a.lookback is defined and t and t[0].id in a.lookback %}{{ t[0].value | round | int }} weighted days so far, {% endif %}{{ a.days_to_threshold }} more day{{ 's' if a.days_to_threshold != 1 }} to reach {{ a.threshold_days }}){% endif %}
+      {%- if a.full_days_outside is defined %}. {{ days(a.full_days_outside) }} fully outside in the last 12 months ({{ a.full_days_outside_label | lower }}: {{ a.full_days_outside_needed }}){% endif %}
+      {%- if a.transit_midnights %}. {{ a.transit_midnights }} midnight{{ 's' if a.transit_midnights != 1 }} in transit{% endif %}
       {%- if a.untracked_days %}. {{ days(a.untracked_days) }} from before tracking began are missing: add them with *Add manual days*{% endif %}
       {%- if a.incomplete_days %}. {{ days(a.incomplete_days) }} with gaps{% endif %}
 
