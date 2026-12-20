@@ -1,0 +1,29 @@
+id: jm
+name: Jamaica
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Resident with at least six months in Jamaica in the tax year (calendar year), any visit when a place of abode is
+  available, or habitual substantial visits.
+territory:
+- JM
+home_countries:
+- JM
+sources:
+- https://taxsummaries.pwc.com/jamaica/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Six months is approximated as 183 days.
+- Place-of-abode and habitual-visit tests are not assessed, so the result is indicative.
+versions:
+- effective_from: 1955-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: Six months in the tax year
+    type: threshold
+    at_least: 183

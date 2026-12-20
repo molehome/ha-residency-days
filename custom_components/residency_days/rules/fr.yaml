@@ -2,19 +2,25 @@ id: fr
 name: France
 kind: tax
 confidence: indicative
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
-summary: No fixed day test. Residence depends on your home or principal place of stay, your main professional activity, or your centre of economic interests.
-territory: [FR]
-home_countries: [FR]
+summary: No day test. Domiciled in France if your home or main place of abode is there, your main professional activity is
+  there, or your centre of economic interests is there (CGI article 4 B).
+territory:
+- FR
+home_countries:
+- FR
 sources:
-  - https://taxsummaries.pwc.com/france/individual/residence
+- https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/France-Tax-Residency.pdf
+- https://taxsummaries.pwc.com/france/individual/residence
 notes:
-  - The days shown are for your records. More than 183 days is commonly treated as making France your principal place of stay, so 183 is shown as a reference, not a legal threshold.
-  - Overseas departments (Guadeloupe, Martinique, French Guiana, Reunion, Mayotte) are counted as France.
+- The days shown are for your records. The law has no day count; 183 is shown only as a reference point and is not a legal
+  threshold.
+- Overseas departments (Guadeloupe, Martinique, French Guiana, Reunion, Mayotte) are counted as France.
 versions:
-  - effective_from: 1959-01-01
-    day_definition: any_part
-    period: {type: calendar_year}
-    reference_days: 183
-    tests: []
+- effective_from: 1959-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  reference_days: 183
+  tests: []

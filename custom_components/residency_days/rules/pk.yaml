@@ -1,0 +1,29 @@
+id: pk
+name: Pakistan
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in Pakistan in the tax year (1 July to 30 June).
+territory:
+- PK
+home_countries:
+- PK
+sources:
+- https://taxsummaries.pwc.com/pakistan/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Pakistani citizens can also be resident if they were not in any other country for more than 182 days in the year, or are
+  not tax resident anywhere else; not assessed.
+versions:
+- effective_from: 2001-07-01
+  day_definition: any_part
+  period:
+    type: fiscal_year
+    start: 07-01
+  tests:
+  - id: presence
+    label: 183 days in the tax year
+    type: threshold
+    at_least: 183

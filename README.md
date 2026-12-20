@@ -1,6 +1,6 @@
 # Residency Days
 
-A Home Assistant integration that counts how many days each person spends in each country, and checks those days against the tax-residency rules of 66 countries and the Schengen 90/180-day limit. Days are counted for every country visited, whether or not it has a rule.
+A Home Assistant integration that counts how many days each person spends in each country, and checks those days against the tax-residency rules of 97 countries and the Schengen 90/180-day limit. Days are counted for every country visited, whether or not it has a rule.
 
 It runs entirely inside Home Assistant. Location is looked up offline from bundled public-domain country shapes, and **only country codes and time zones are stored, never coordinates**.
 
@@ -22,14 +22,14 @@ Each days sensor carries attributes such as `status` (`threshold_met`, `below_th
 
 ## Jurisdictions
 
-66 countries plus the Schengen 90/180 rule:
+97 countries plus the Schengen 90/180 rule:
 
-- **Europe:** Austria, Belgium, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden, Switzerland, Turkey, United Kingdom
-- **Americas:** Argentina, Brazil, Canada, Chile, Colombia, Costa Rica, Mexico, Panama, Peru, United States, Uruguay
-- **Asia-Pacific:** Australia, China (mainland), Hong Kong, India, Indonesia, Japan, Malaysia, New Zealand, Philippines, Singapore, South Korea, Taiwan, Thailand, Vietnam
-- **Middle East and Africa:** Egypt, Israel, Kenya, Morocco, Nigeria, Qatar, Saudi Arabia, South Africa, United Arab Emirates
+- **Europe:** Albania, Armenia, Austria, Azerbaijan, Belgium, Bosnia and Herzegovina, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Georgia, Germany, Gibraltar, Greece, Hungary, Iceland, Ireland, Isle of Man, Italy, Jersey, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Moldova, Montenegro, Netherlands, North Macedonia, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, Turkey, Ukraine, United Kingdom
+- **Americas:** Argentina, Brazil, Canada, Chile, Colombia, Costa Rica, Dominican Republic, Ecuador, Jamaica, Mexico, Panama, Paraguay, Peru, United States, Uruguay
+- **Asia-Pacific:** Australia, Bangladesh, Cambodia, China (mainland), Hong Kong, India, Indonesia, Japan, Kazakhstan, Malaysia, Mongolia, New Zealand, Pakistan, Philippines, Singapore, South Korea, Sri Lanka, Taiwan, Thailand, Vietnam
+- **Middle East and Africa:** Egypt, Ghana, Israel, Jordan, Kenya, Mauritius, Morocco, Nigeria, Qatar, Saudi Arabia, South Africa, Tanzania, Tunisia, Uganda, United Arab Emirates, Zambia
 
-Every rule records its sources, a `verification` level (`official` = checked against the tax authority or the law; `secondary` = checked against a Big Four country summary) and a `last_reviewed` date. A monthly CI job flags any rule not reviewed for a year.
+Every rule records its sources, a `verification` level (`official` = checked against the tax authority or the law; `secondary` = checked against a Big Four country summary) and a `last_reviewed` date. 29 rules are checked against official sources and 69 against a Big Four summary; see the table in docs/jurisdictions.md. A monthly CI job flags any rule not reviewed for a year.
 
 Countries count a "day" differently, and the integration follows each one: any part of a day (most countries), present at midnight (UK), any fraction of a day (Italy), or full 24 hours only (China). Rules with no fixed day test (Netherlands, Belgium, France) or with undefined terms (the six-month "habitual abode" tests in Germany, Austria, Sweden, Denmark and Switzerland) are marked **indicative**.
 
@@ -71,6 +71,10 @@ Under **Configure** you can change all of this, the gap-alert threshold, and ans
 
 The location is sampled every hour and whenever the source changes country. Each sample is assumed to hold until the next one, for up to 36 hours; after that the time is unknown and shows up as `incomplete_days`.
 
+## Example dashboard
+
+[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status and the Schengen allowance. Replace `alex` with your person.
+
 ## Actions
 
 | Action | Use |
@@ -106,13 +110,23 @@ response_variable: report
 - Diagnostics contain configuration and counts, never location history.
 - Removing a person's entry does not delete their history, so a mistake can't wipe your records. Delete the database file to remove everything.
 
+<!-- sources:start -->
+## Sources
+
+Each rule is written from cited sources and records how it was checked. Of the 98 rules, 29 are checked against official sources (tax authorities, the law, or
+the authorities' OECD submissions) and 69 against a reputable adviser summary (mainly PwC Worldwide Tax Summaries).
+Every rule has a `last_reviewed` date, and a monthly CI job flags any rule not re-checked within a year.
+
+Full list of sources per jurisdiction, how verification works, and the map data: [docs/sources.md](docs/sources.md).
+<!-- sources:end -->
+
 ## Contributing
 
 Rules are YAML data files, never code. See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Credits
 
-- Country boundaries: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- Country boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m, plus 1:10m for Gibraltar (public domain).
 - Time zones: [IANA tz database](https://www.iana.org/time-zones) `zone.tab` (public domain).
 
 Licence: MIT.

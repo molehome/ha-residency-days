@@ -9,7 +9,11 @@ Outputs:
   custom_components/residency_days/data/countries.json.gz
   custom_components/residency_days/data/timezones.json
 
-Usage: python scripts/build_geodata.py ne_50m_admin_0_countries.geojson /usr/share/zoneinfo/zone.tab
+  * Natural Earth 1:10m admin-0 countries GeoJSON, used only for territories too small to be in 1:50m
+    (e.g. Gibraltar). These are marked "small" and checked first, because the 1:50m neighbour
+    (Spain) overlaps them.
+
+Usage: python scripts/build_geodata.py ne_50m.geojson /usr/share/zoneinfo/zone.tab [ne_10m.geojson]
 """
 
 from __future__ import annotations
@@ -36,13 +40,15 @@ def _ring(coords: list) -> list:
     return out
 
 
-def build_countries(src: Path) -> dict:
+def build_countries(src: Path, only: set[str] | None = None, skip: set[str] | None = None) -> dict:
     data = json.loads(src.read_text(encoding="utf-8"))
     countries: dict[str, dict] = {}
     for feat in data["features"]:
         props = feat["properties"]
         code = OVERRIDES.get(props["NAME"]) or props.get("ISO_A2_EH")
         if not code or code == "-99":
+            continue
+        if (only is not None and code not in only) or (skip and code in skip):
             continue
         geom = feat["geometry"]
         polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
@@ -80,6 +86,11 @@ def build_timezones(src: Path) -> dict:
 
 def main() -> None:
     countries = build_countries(Path(sys.argv[1]))
+    if len(sys.argv) > 3:
+        small = build_countries(Path(sys.argv[3]), skip=set(countries))
+        for entry in small.values():
+            entry["small"] = True
+        countries.update(small)
     zones = build_timezones(Path(sys.argv[2]))
     OUT.mkdir(parents=True, exist_ok=True)
     with gzip.open(OUT / "countries.json.gz", "wt", encoding="utf-8", compresslevel=9) as fh:

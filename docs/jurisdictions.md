@@ -7,12 +7,18 @@ Do not edit by hand.
 
 | Id | Jurisdiction | Type | Counts | Period | Test | Source | Reviewed |
 |---|---|---|---|---|---|---|---|
+| `al` | Albania | day test | any part of a day | calendar year | More than 183 days in Albania in the calendar year, consecutive or not. | secondary | 2026-12-20 |
 | `ar` | Argentina | indicative | any part of a day | calendar year | No day test. Foreigners in Argentina for reasons other than work become resident from the 13th month; Argentine nationals abroad lose residence from the 14th month. | secondary | 2026-12-20 |
+| `am` | Armenia | day test | any part of a day | calendar year | Physically present in Armenia for 183 days or more in the tax year (1 January to 31 December). | secondary | 2026-12-20 |
 | `au` | Australia | day test | any part of a day | from 1 Jul | 183-day test - 183 days or more in the income year (1 July to 30 June), unless your usual place of abode is outside Australia. | official | 2026-12-20 |
-| `at` | Austria | indicative | any part of a day | calendar year | Habitual abode - resident in any event after a stay of more than six months. | secondary | 2026-12-20 |
+| `at` | Austria | indicative | any part of a day | calendar year | Unlimited tax liability always arises once a stay in Austria lasts longer than six months (BAO section 26(2)), and then covers the first six months too. | official | 2026-12-20 |
+| `az` | Azerbaijan | day test | any part of a day | calendar year | More than 182 days in Azerbaijan in the calendar year. | secondary | 2026-12-20 |
+| `bd` | Bangladesh | day test | any part of a day | from 1 Jul | 183 days or more in the income year, or 90 days in the year and 365 days over the four previous years. | secondary | 2026-12-20 |
 | `be` | Belgium | indicative | any part of a day | calendar year | No day test. Residence follows your domicile, your centre of economic interests or registration in a commune's population register. | secondary | 2026-12-20 |
+| `ba` | Bosnia and Herzegovina | indicative | any part of a day | calendar year | Each entity has its own rule, all at 183 days: the Federation and Brcko District per calendar year or tax period, Republika Srpska in a 12-month period starting or ending in the tax year. | secondary | 2026-12-20 |
 | `br` | Brazil | day test | any part of a day | calendar year | Foreign nationals on a temporary visa without a Brazilian employment contract become resident after 183 days of presence, consecutive or not, within 12 months. | secondary | 2026-12-20 |
 | `bg` | Bulgaria | day test | any part of a day | calendar year | More than 183 days in any 12-month period; residence starts in the calendar year the 183rd day is passed. | secondary | 2026-12-20 |
+| `kh` | Cambodia | day test | any part of a day | calendar year | More than 182 days in Cambodia in a 12-month period. | secondary | 2026-12-20 |
 | `ca` | Canada | day test | any part of a day | calendar year | Sojourner rule - staying 183 days or more in a calendar year makes you a deemed resident for the whole year. | official | 2026-12-20 |
 | `cl` | Chile | indicative | any part of a day | calendar year | Resident after six consecutive months in one calendar year, or more than six months (consecutive or not) over two consecutive calendar years. | secondary | 2026-12-20 |
 | `cn` | China (mainland) | day test | full 24 hours only | calendar year | 183 days or more in the calendar year, where only days with a full 24 hours in mainland China count. | official | 2026-12-20 |
@@ -20,62 +26,100 @@ Do not edit by hand.
 | `cr` | Costa Rica | day test | any part of a day | calendar year | More than 183 days in Costa Rica in the fiscal period, continuous or not. | secondary | 2026-12-20 |
 | `hr` | Croatia | indicative | any part of a day | calendar year | Resident when physically present for at least 183 days in one or two calendar years, or when you have property at your disposal for that long. | secondary | 2026-12-20 |
 | `cy` | Cyprus | day test | present at midnight | calendar year | More than 183 days in Cyprus in the calendar year, or at least 60 days if you meet the 60-day rule's other conditions. | secondary | 2026-12-20 |
-| `cz` | Czech Republic | day test | any part of a day | calendar year | 183 days or more of physical presence in the calendar year. | secondary | 2026-12-20 |
-| `dk` | Denmark | indicative | any part of a day | calendar year | A stay of at least six consecutive months makes you fully tax liable from the first day; short holiday trips abroad count towards it. | secondary | 2026-12-20 |
+| `cz` | Czech Republic | day test | any part of a day | calendar year | 183 days or more of physical presence in the calendar year. | official | 2026-12-20 |
+| `dk` | Denmark | indicative | any part of a day | calendar year | A stay of at least six consecutive months makes you fully tax liable from the first day; short holiday trips abroad count towards it. | official | 2026-12-20 |
+| `do` | Dominican Republic | day test | any part of a day | calendar year | More than 182 days in the country during a calendar year, continuously or not. | secondary | 2026-12-20 |
+| `ec` | Ecuador | day test | any part of a day | calendar year | More than 183 days in Ecuador in the fiscal year, or in a 12-month period spanning two fiscal years. | secondary | 2026-12-20 |
 | `eg` | Egypt | day test | any part of a day | calendar year | More than 183 days in Egypt, continuous or not, within 12 months. | secondary | 2026-12-20 |
 | `ee` | Estonia | day test | any part of a day | calendar year | More than 183 days in Estonia in any 12-month period. | secondary | 2026-12-20 |
 | `fi` | Finland | indicative | any part of a day | calendar year | A continuous stay of more than six months makes you resident; temporary absences are judged case by case. | secondary | 2026-12-20 |
-| `fr` | France | indicative | any part of a day | calendar year | No fixed day test. Residence depends on your home or principal place of stay, your main professional activity, or your centre of economic interests. | secondary | 2026-12-20 |
-| `de` | Germany | indicative | any part of a day | calendar year | Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not break it. | secondary | 2026-12-20 |
+| `fr` | France | indicative | any part of a day | calendar year | No day test. Domiciled in France if your home or main place of abode is there, your main professional activity is there, or your centre of economic interests is there (CGI article 4 B). | official | 2026-12-20 |
+| `ge` | Georgia | day test | any part of a day | calendar year | 183 days or more in any continuous 12-month period ending in the tax year. | secondary | 2026-12-20 |
+| `de` | Germany | indicative | any part of a day | calendar year | Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not break it. | official | 2026-12-20 |
+| `gh` | Ghana | day test | any part of a day | calendar year | At least 183 days in Ghana within any 12-month period that starts or ends during the year of assessment. | secondary | 2026-12-20 |
+| `gi` | Gibraltar | day test | any part of a day | from 1 Jul | 183 days in a tax year, or more than 300 days in total over three consecutive years of assessment. | secondary | 2026-12-20 |
 | `gr` | Greece | day test | any part of a day | calendar year | More than 183 days, cumulatively, in any 12-month period makes you resident from your first day in Greece. | official | 2026-12-20 |
-| `hk` | Hong Kong | day test | any part of a day | from 1 Apr | For tax treaty purposes: more than 180 days in a year of assessment (1 April to 31 March), or more than 300 days over two consecutive years. | secondary | 2026-12-20 |
+| `hk` | Hong Kong | day test | any part of a day | from 1 Apr | For tax treaty purposes: more than 180 days in a year of assessment (1 April to 31 March), or more than 300 days over two consecutive years. | official | 2026-12-20 |
 | `hu` | Hungary | indicative | any part of a day | calendar year | Hungarian nationals are resident. Others with no clear permanent home or centre of vital interests are resident with 183 days in the calendar year. | secondary | 2026-12-20 |
 | `is` | Iceland | day test | any part of a day | calendar year | More than 183 days in Iceland in any 12-month period makes you resident from the date of arrival. | secondary | 2026-12-20 |
 | `in` | India | day test | any part of a day | from 1 Apr | 182 days in the tax year (1 April to 31 March), or 60 days plus 365 days over the four previous years (120 days for visiting citizens and persons of Indian origin with Indian income over INR 15 lakh). | official | 2026-12-20 |
 | `id` | Indonesia | day test | any part of a day | calendar year | More than 183 days in Indonesia in any 12-month period. | secondary | 2026-12-20 |
 | `ie` | Ireland | day test | any part of a day | calendar year | Resident with 183 days in the tax year, or 280 days over this year and last (years with 30 days or fewer are ignored). | official | 2026-12-20 |
+| `im` | Isle of Man | indicative | any part of a day | calendar year | No general definition of residence and no fixed day test; the Assessor considers all the facts, including any intention to establish residence. | secondary | 2026-12-20 |
 | `il` | Israel | day test | any part of a day | calendar year | Presumed resident with 183 days in the tax year, or 30 days this year and 425 days over this year and the two before. Both presumptions can be rebutted. | secondary | 2026-12-20 |
 | `it` | Italy | day test | any fraction of a day | calendar year | Physical presence for most of the calendar year (183 days, 184 in a leap year), counting fractions of days. | official | 2026-12-20 |
+| `jm` | Jamaica | indicative | any part of a day | calendar year | Resident with at least six months in Jamaica in the tax year (calendar year), any visit when a place of abode is available, or habitual substantial visits. | secondary | 2026-12-20 |
 | `jp` | Japan | indicative | any part of a day | calendar year | No day test. Resident with a domicile in Japan, or a place of abode kept for one year or more. | secondary | 2026-12-20 |
+| `je` | Jersey | day test | present at midnight | calendar year | Resident in a tax year (calendar year) if present for 183 days, if you keep a place of abode in Jersey and stay one night, or if your visits average more than three months a year. | official | 2026-12-20 |
+| `jo` | Jordan | day test | any part of a day | calendar year | At least 183 days in Jordan during the year, consecutive or interrupted. | secondary | 2026-12-20 |
+| `kz` | Kazakhstan | day test | any part of a day | calendar year | 183 days or more in Kazakhstan within any rolling 12-month period ending in the reporting period. | secondary | 2026-12-20 |
 | `ke` | Kenya | day test | any part of a day | calendar year | Without a permanent home in Kenya: 183 days or more in the year of income, or present this year and the two before for an average of more than 122 days a year. | secondary | 2026-12-20 |
 | `lv` | Latvia | day test | any part of a day | calendar year | 183 days or more in Latvia during any 12-month period. | secondary | 2026-12-20 |
+| `li` | Liechtenstein | indicative | any part of a day | calendar year | Habitual residence: living in Liechtenstein for more than six months makes you resident. | secondary | 2026-12-20 |
 | `lt` | Lithuania | day test | any part of a day | calendar year | 183 days or more in the tax year, or 280 days over successive tax years with at least 90 in one of them. | secondary | 2026-12-20 |
 | `lu` | Luxembourg | indicative | any part of a day | calendar year | A stay of more than six consecutive months makes you resident, even across two years or with short absences. | secondary | 2026-12-20 |
-| `my` | Malaysia | day test | any part of a day | calendar year | 182 days or more in Malaysia in the calendar year. | secondary | 2026-12-20 |
+| `my` | Malaysia | day test | any part of a day | calendar year | 182 days or more in Malaysia in the calendar year. | official | 2026-12-20 |
 | `mt` | Malta | indicative | any part of a day | calendar year | No day test. Residence and domicile are questions of fact (where you ordinarily live and have your permanent home). | secondary | 2026-12-20 |
+| `mu` | Mauritius | day test | any part of a day | from 1 Jul | 183 days or more in the income year, or 270 days or more over the income year and the two before. | secondary | 2026-12-20 |
 | `mx` | Mexico | indicative | any part of a day | calendar year | No day test. Resident if you have a home in Mexico, or your centre of vital interests is there (for example more than half your income is Mexican-source). | secondary | 2026-12-20 |
+| `md` | Moldova | day test | any part of a day | calendar year | Physically present in Moldova for more than 183 days in the fiscal (calendar) year. | secondary | 2026-12-20 |
+| `mn` | Mongolia | day test | any part of a day | calendar year | 183 days or more within 12 consecutive months. | secondary | 2026-12-20 |
+| `me` | Montenegro | day test | any part of a day | calendar year | At least 183 days in Montenegro in the tax year. | secondary | 2026-12-20 |
 | `ma` | Morocco | day test | any part of a day | calendar year | More than 183 days within any 365-day period, used when home and centre of economic interests do not decide. | secondary | 2026-12-20 |
 | `nl` | Netherlands | indicative | any part of a day | calendar year | No day test. Residence is judged on all the facts and circumstances. | secondary | 2026-12-20 |
 | `nz` | New Zealand | day test | any part of a day | from 1 Apr | More than 183 days in any 12-month period (part days count as whole days). | official | 2026-12-20 |
 | `ng` | Nigeria | day test | any part of a day | calendar year | 183 days or more in Nigeria within any 12-month period, including temporary absences. | secondary | 2026-12-20 |
+| `mk` | North Macedonia | day test | any part of a day | calendar year | 183 days or more, continuous or not, within any 12-month period. | secondary | 2026-12-20 |
 | `no` | Norway | day test | any part of a day | calendar year | More than 183 days in any 12-month period, or more than 270 days in any 36-month period. | official | 2026-12-20 |
+| `pk` | Pakistan | day test | any part of a day | from 1 Jul | 183 days or more in Pakistan in the tax year (1 July to 30 June). | secondary | 2026-12-20 |
 | `pa` | Panama | day test | any part of a day | calendar year | More than 183 days in Panama in the year while generating income there. | secondary | 2026-12-20 |
+| `py` | Paraguay | day test | any part of a day | calendar year | More than 120 days in Paraguay in a year. | secondary | 2026-12-20 |
 | `pe` | Peru | day test | any part of a day | calendar year | More than 183 days in Peru within a 12-month period; the new status applies from 1 January of the following year. | secondary | 2026-12-20 |
 | `ph` | Philippines | indicative | any part of a day | calendar year | A non-resident alien in the Philippines for more than 180 days in a calendar year is treated as engaged in trade or business there. Residence itself depends on intention to stay. | secondary | 2026-12-20 |
-| `pl` | Poland | day test | any part of a day | calendar year | More than 183 days in Poland in the tax year (calendar year). | secondary | 2026-12-20 |
-| `pt` | Portugal | day test | any part of a day | calendar year | More than 183 days, consecutive or not, in any 12-month period that starts or ends in the tax year. | secondary | 2026-12-20 |
+| `pl` | Poland | day test | any part of a day | calendar year | More than 183 days in Poland in the tax year (calendar year). | official | 2026-12-20 |
+| `pt` | Portugal | day test | present at midnight | calendar year | More than 183 days, consecutive or not, in any 12-month period that starts or ends in the tax year. | official | 2026-12-20 |
 | `qa` | Qatar | day test | any part of a day | calendar year | More than 183 days in Qatar during a year, consecutively or intermittently; Qatari nationals are resident regardless. | secondary | 2026-12-20 |
 | `ro` | Romania | day test | any part of a day | calendar year | More than 183 days in any 12 consecutive months ending in the calendar year. | secondary | 2026-12-20 |
 | `sa` | Saudi Arabia | day test | any part of a day | calendar year | At least 183 days in the taxable year, or at least 30 days with a permanent place of residence in the Kingdom. | secondary | 2026-12-20 |
+| `rs` | Serbia | day test | any part of a day | calendar year | 183 days or more, continuous or with breaks, in a 12-month period that begins or ends in the tax year. | secondary | 2026-12-20 |
 | `sg` | Singapore | day test | any part of a day | calendar year | 183 days or more physically present (or employed) in Singapore in the calendar year before the year of assessment. | official | 2026-12-20 |
 | `sk` | Slovakia | day test | any part of a day | calendar year | 183 days or more of physical presence in the calendar year, continuous or in total. | secondary | 2026-12-20 |
 | `si` | Slovenia | day test | any part of a day | calendar year | More than 183 days in Slovenia in the tax year. | secondary | 2026-12-20 |
 | `za` | South Africa | day test | any part of a day | from 1 Mar | Physical presence test - more than 91 days this tax year and in each of the five previous years, and more than 915 days in total over those five years. | official | 2026-12-20 |
 | `kr` | South Korea | indicative | any part of a day | calendar year | Resident with a residence in Korea for 183 days or more in the tax year (calendar year); domicile and family or asset ties also count. | secondary | 2026-12-20 |
-| `es` | Spain | day test | any part of a day | calendar year | More than 183 days in Spain in the calendar year. | secondary | 2026-12-20 |
-| `se` | Sweden | indicative | any part of a day | calendar year | A continuous stay of at least six months (temporary absences included) can make you resident on its own. | secondary | 2026-12-20 |
-| `ch` | Switzerland | indicative | any part of a day | calendar year | A stay of at least 30 consecutive days with gainful activity, or 90 consecutive days without; short absences ignored. | secondary | 2026-12-20 |
+| `es` | Spain | day test | any part of a day | calendar year | More than 183 days in Spain in the calendar year. | official | 2026-12-20 |
+| `lk` | Sri Lanka | day test | any part of a day | from 1 Apr | 183 days or more in any 12-month period that starts or ends during the year of assessment. | secondary | 2026-12-20 |
+| `se` | Sweden | indicative | present at midnight | calendar year | Staying in Sweden for at least six months in a row makes you resident (stadigvarande vistelse); shorter breaks, such as visits home, do not interrupt it. | official | 2026-12-20 |
+| `ch` | Switzerland | indicative | any part of a day | calendar year | Tax residence (steuerrechtlicher Aufenthalt) after staying in Switzerland, regardless of temporary interruptions, for at least 30 days while working or at least 90 days without working (DBG article 3). | official | 2026-12-20 |
 | `tw` | Taiwan | day test | any part of a day | calendar year | Foreign individuals in Taiwan for 183 days or more in the calendar year are resident. | secondary | 2026-12-20 |
-| `th` | Thailand | day test | any part of a day | calendar year | 180 days or more in Thailand in the calendar year, added up across stays. | secondary | 2026-12-20 |
+| `tz` | Tanzania | day test | any part of a day | calendar year | Without a permanent home in Tanzania: 183 days in the year of income, or an average of 122 days a year over this year and the two before. | secondary | 2026-12-20 |
+| `th` | Thailand | day test | any part of a day | calendar year | 180 days or more in Thailand in the calendar year, added up across stays. | official | 2026-12-20 |
+| `tn` | Tunisia | day test | any part of a day | calendar year | With a principal home abroad, stays in Tunisia totalling at least 183 days in a calendar year make you resident. | secondary | 2026-12-20 |
 | `tr` | Turkey | indicative | any part of a day | calendar year | Foreigners staying in Turkey for more than six months in one calendar year are resident; temporary departures do not interrupt the stay. | secondary | 2026-12-20 |
+| `ug` | Uganda | day test | any part of a day | from 1 Jul | 183 days or more in any 12-month period starting or ending in the year of income, or present in this and each of the two previous years averaging more than 122 days. | secondary | 2026-12-20 |
+| `ua` | Ukraine | indicative | any part of a day | calendar year | Residence follows your place of abode and centre of vital interests; the 183-day test in the calendar year applies only when those do not decide. | secondary | 2026-12-20 |
 | `ae` | United Arab Emirates | day test | any part of a day | calendar year | 183 days in a consecutive 12-month period, or 90 days if you are a UAE or GCC national or residence-permit holder with a permanent home or job in the UAE. | official | 2026-12-20 |
 | `gb` | United Kingdom | day test | present at midnight | from 6 Apr | Statutory Residence Test - days are counted at midnight; 183+ days is automatically UK resident, fewer than 16 (or 46) automatically not, in between it depends on your UK ties. | official | 2026-12-20 |
 | `us` | United States | day test | any part of a day | calendar year | Substantial presence test - at least 31 days this year and 183 weighted days over three years (this year x1, last year x1/3, the year before x1/6). | official | 2026-12-20 |
 | `uy` | Uruguay | day test | any part of a day | calendar year | More than 183 days in Uruguay in the calendar year; sporadic absences count towards it. | secondary | 2026-12-20 |
 | `vn` | Vietnam | day test | any part of a day | calendar year | 183 days or more in the calendar year, or in the 12 consecutive months from arrival. | secondary | 2026-12-20 |
+| `zm` | Zambia | indicative | any part of a day | calendar year | 183 days or more in a charge year makes you resident; otherwise residence depends on whether you are there only for a temporary purpose. | secondary | 2026-12-20 |
 | `schengen` | Schengen area (90/180) | stay limit | any part of a day | rolling 180 days | Short stays in the Schengen area are limited to 90 days in any 180-day period. Applies to non-EU/EEA/Swiss citizens without a Schengen residence permit or long-stay visa. | official | 2026-12-20 |
 
 ## Details
+
+### Albania (`al`)
+
+More than 183 days in Albania in the calendar year, consecutive or not.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- A permanent home in Albania makes you resident regardless of days; not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/albania/individual/residence>
 
 ### Argentina (`ar`)
 
@@ -88,6 +132,19 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/argentina/individual/residence>
+
+### Armenia (`am`)
+
+Physically present in Armenia for 183 days or more in the tax year (1 January to 31 December).
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Centre of vital interests and Armenian civil service are separate tests and are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/armenia/individual/residence>
 
 ### Australia (`au`)
 
@@ -106,16 +163,46 @@ Sources:
 
 ### Austria (`at`)
 
-Habitual abode - resident in any event after a stay of more than six months.
+Unlimited tax liability always arises once a stay in Austria lasts longer than six months (BAO section 26(2)), and then covers the first six months too.
 
 Notes:
 
 - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
-- Having an abode (Wohnsitz) in Austria makes you resident regardless of days and is not assessed.
+- Only short stays abroad (holidays, business trips, trips home) do not interrupt the stay.
+- Having an abode (Wohnsitz) or habitual abode in Austria makes you resident regardless of days and is not assessed.
 
 Sources:
 
+- <https://www.jusline.at/gesetz/bao/paragraf/26.pdf>
+- <https://findok.bmf.gv.at/findok/resources/pdf/ebbaba33-c1c0-493e-840b-15de1959b13c/106978.pdf>
 - <https://taxsummaries.pwc.com/austria/individual/residence>
+
+### Azerbaijan (`az`)
+
+More than 182 days in Azerbaijan in the calendar year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Time spent as a diplomat, consular official or international organisation employee does not count; exclude it with residency_days.exclude_days.
+- Permanent stay, vital interests, regular residence and citizenship criteria are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/azerbaijan/individual/residence>
+
+### Bangladesh (`bd`)
+
+183 days or more in the income year, or 90 days in the year and 365 days over the four previous years.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The income year is taken as 1 July to 30 June.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/bangladesh/individual/residence>
 
 ### Belgium (`be`)
 
@@ -128,6 +215,19 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/belgium/individual/residence>
+
+### Bosnia and Herzegovina (`ba`)
+
+Each entity has its own rule, all at 183 days: the Federation and Brcko District per calendar year or tax period, Republika Srpska in a 12-month period starting or ending in the tax year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The entities cannot be told apart from location data here, so the calendar-year count is shown and the result is indicative.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/bosnia-and-herzegovina/individual/residence>
 
 ### Brazil (`br`)
 
@@ -156,6 +256,20 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/bulgaria/individual/residence>
+
+### Cambodia (`kh`)
+
+More than 182 days in Cambodia in a 12-month period.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- Domicile or a principal place of abode in Cambodia are separate tests and are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/cambodia/individual/residence>
 
 ### Canada (`ca`)
 
@@ -262,11 +376,12 @@ Sources:
 
 Notes:
 
-- Arrival and departure days both count.
+- Every started day counts, including arrival and departure days.
 - A permanent home in the Czech Republic is a separate test and is not assessed.
 
 Sources:
 
+- <https://financnisprava.gov.cz/assets/cs/prilohy/ms-prime-dane/GFR_met_informace_danova_rezidence_2026_FS.pdf>
 - <https://taxsummaries.pwc.com/czech-republic/individual/residence>
 
 ### Denmark (`dk`)
@@ -276,12 +391,40 @@ A stay of at least six consecutive months makes you fully tax liable from the fi
 Notes:
 
 - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
-- Stays abroad for work may interrupt the six months; only holiday-length gaps are bridged here.
+- Short stays abroad for holidays or similar count towards the six months; working abroad interrupts it (and is not bridged here).
 - Having a residence available in Denmark is a separate test and is not assessed.
 
 Sources:
 
+- <https://info.skat.dk/data.aspx?oid=102253>
 - <https://taxsummaries.pwc.com/denmark/individual/residence>
+
+### Dominican Republic (`do`)
+
+More than 182 days in the country during a calendar year, continuously or not.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+
+Sources:
+
+- <https://taxsummaries.pwc.com/dominican-republic/individual/residence>
+
+### Ecuador (`ec`)
+
+More than 183 days in Ecuador in the fiscal year, or in a 12-month period spanning two fiscal years.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- Sporadic absences count towards the total; only actual days in Ecuador are counted here.
+- Economic and personal ties are separate tests and are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/ecuador/individual/residence>
 
 ### Egypt (`eg`)
 
@@ -326,16 +469,30 @@ Sources:
 
 ### France (`fr`)
 
-No fixed day test. Residence depends on your home or principal place of stay, your main professional activity, or your centre of economic interests.
+No day test. Domiciled in France if your home or main place of abode is there, your main professional activity is there, or your centre of economic interests is there (CGI article 4 B).
 
 Notes:
 
-- The days shown are for your records. More than 183 days is commonly treated as making France your principal place of stay, so 183 is shown as a reference, not a legal threshold.
+- The days shown are for your records. The law has no day count; 183 is shown only as a reference point and is not a legal threshold.
 - Overseas departments (Guadeloupe, Martinique, French Guiana, Reunion, Mayotte) are counted as France.
 
 Sources:
 
+- <https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/France-Tax-Residency.pdf>
 - <https://taxsummaries.pwc.com/france/individual/residence>
+
+### Georgia (`ge`)
+
+183 days or more in any continuous 12-month period ending in the tax year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/georgia/individual/residence>
 
 ### Germany (`de`)
 
@@ -344,11 +501,41 @@ Habitual abode - a continuous stay of more than six months (it can span the year
 Notes:
 
 - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
+- Stays solely for visits, holidays, cures or similar private purposes lasting no more than a year do not count (AO section 9); exclude such days with residency_days.exclude_days.
 - A residence (Wohnsitz) you keep available in Germany makes you resident regardless of days and is not assessed.
 
 Sources:
 
+- <https://www.gesetze-im-internet.de/ao_1977/__9.html>
 - <https://taxsummaries.pwc.com/germany/individual/residence>
+
+### Ghana (`gh`)
+
+At least 183 days in Ghana within any 12-month period that starts or ends during the year of assessment.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- Citizens with a permanent home in Ghana stay resident during absences of up to 365 days; not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/ghana/individual/residence>
+
+### Gibraltar (`gi`)
+
+183 days in a tax year, or more than 300 days in total over three consecutive years of assessment.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The year of assessment is taken as 1 July to 30 June.
+- Non-day tests are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/gibraltar/individual/residence>
 
 ### Greece (`gr`)
 
@@ -372,12 +559,14 @@ For tax treaty purposes: more than 180 days in a year of assessment (1 April to 
 
 Notes:
 
-- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Part of a day counts as one day.
 - Residence matters mainly for treaty benefits and a certificate of resident status; the salaries tax 60-day exemption is not assessed.
 - Ordinarily residing in Hong Kong is a separate test and is not assessed.
 
 Sources:
 
+- <https://ird.gov.hk/eng/tax/dta_cor.htm>
+- <https://search.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Hong-Kong-Tax-Residency.pdf>
 - <https://taxsummaries.pwc.com/hong-kong-sar/individual/residence>
 
 ### Hungary (`hu`)
@@ -453,6 +642,18 @@ Sources:
 - <https://www.revenue.ie/en/jobs-and-pensions/tax-residence/resident-for-tax-purposes.aspx>
 - <https://www.irishstatutebook.ie/1997/en/act/pub/0039/sec0819.html>
 
+### Isle of Man (`im`)
+
+No general definition of residence and no fixed day test; the Assessor considers all the facts, including any intention to establish residence.
+
+Notes:
+
+- There is no fixed day test, so the days shown are for your records.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/isle-of-man/individual/residence>
+
 ### Israel (`il`)
 
 Presumed resident with 183 days in the tax year, or 30 days this year and 425 days over this year and the two before. Both presumptions can be rebutted.
@@ -483,6 +684,20 @@ Sources:
 - <https://taxsummaries.pwc.com/italy/individual/residence>
 - <https://agenziaentrate.gov.it/portale/documents/20143/6519685/Circolare_20_del_4_11_2024_Eng.pdf/bdacb2e0-a699-5180-719e-665210459d75>
 
+### Jamaica (`jm`)
+
+Resident with at least six months in Jamaica in the tax year (calendar year), any visit when a place of abode is available, or habitual substantial visits.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Six months is approximated as 183 days.
+- Place-of-abode and habitual-visit tests are not assessed, so the result is indicative.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/jamaica/individual/residence>
+
 ### Japan (`jp`)
 
 No day test. Resident with a domicile in Japan, or a place of abode kept for one year or more.
@@ -495,6 +710,53 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/japan/individual/residence>
+
+### Jersey (`je`)
+
+Resident in a tax year (calendar year) if present for 183 days, if you keep a place of abode in Jersey and stay one night, or if your visits average more than three months a year.
+
+Facts you can set in the options:
+
+- `je_place_of_abode`: Do you maintain a place of abode in Jersey?
+
+Notes:
+
+- A day counts if you are in Jersey at midnight.
+- The four-year average test is applied to the four years before this one; residence then starts from the following year.
+- Days you were prevented from leaving by exceptional circumstances may be disregarded; exclude them with residency_days.exclude_days.
+
+Sources:
+
+- <https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Jersey-Residency.pdf>
+- <https://www.gov.je/TaxesMoney/IncomeTax/Technical/Guidelines/pages/2022budgettaxsummary.aspx>
+- <https://www.gov.je/TaxesMoney/IncomeTax/Individuals/IncomeTaxCircumstances/Pages/ResidencyForJerseyTax.aspx>
+
+### Jordan (`jo`)
+
+At least 183 days in Jordan during the year, consecutive or interrupted.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The year is taken as the calendar year.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/jordan/individual/residence>
+
+### Kazakhstan (`kz`)
+
+183 days or more in Kazakhstan within any rolling 12-month period ending in the reporting period.
+
+Notes:
+
+- Days of arrival and departure both count.
+- The 12-month window is approximated as 365 days.
+- The centre of vital interests test (citizenship or residence permit, family and available property) is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/kazakhstan/individual/residence>
 
 ### Kenya (`ke`)
 
@@ -522,6 +784,19 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/latvia/individual/residence>
+
+### Liechtenstein (`li`)
+
+Habitual residence: living in Liechtenstein for more than six months makes you resident.
+
+Notes:
+
+- Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
+- Domicile (living there with the intention to stay permanently) is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/liechtenstein/individual/residence>
 
 ### Lithuania (`lt`)
 
@@ -560,6 +835,7 @@ Notes:
 
 Sources:
 
+- <https://www.hasil.gov.my/en/individual/individual-life-cycle/income-declaration/non-resident/>
 - <https://taxsummaries.pwc.com/malaysia/individual/residence>
 
 ### Malta (`mt`)
@@ -574,6 +850,20 @@ Sources:
 
 - <https://taxsummaries.pwc.com/malta/individual/residence>
 
+### Mauritius (`mu`)
+
+183 days or more in the income year, or 270 days or more over the income year and the two before.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The income year is taken as 1 July to 30 June.
+- Domicile in Mauritius is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/mauritius/individual/residence>
+
 ### Mexico (`mx`)
 
 No day test. Resident if you have a home in Mexico, or your centre of vital interests is there (for example more than half your income is Mexican-source).
@@ -585,6 +875,48 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/mexico/individual/residence>
+
+### Moldova (`md`)
+
+Physically present in Moldova for more than 183 days in the fiscal (calendar) year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The cited source says both "exceeding 183 days" and "at least 183 days"; the stricter "more than 183" is used.
+- A permanent domicile in Moldova is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/moldova/individual/residence>
+
+### Mongolia (`mn`)
+
+183 days or more within 12 consecutive months.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- Deriving 50% or more of taxable income from Mongolia is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/mongolia/individual/residence>
+
+### Montenegro (`me`)
+
+At least 183 days in Montenegro in the tax year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The tax year is taken as the calendar year.
+- Domicile or centre of personal and economic interests are separate tests and are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/montenegro/individual/residence>
 
 ### Morocco (`ma`)
 
@@ -640,6 +972,20 @@ Sources:
 
 - <https://taxsummaries.pwc.com/nigeria/individual/residence>
 
+### North Macedonia (`mk`)
+
+183 days or more, continuous or not, within any 12-month period.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- A permanent residence in the country is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/north-macedonia/individual/residence>
+
 ### Norway (`no`)
 
 More than 183 days in any 12-month period, or more than 270 days in any 36-month period.
@@ -655,6 +1001,19 @@ Sources:
 - <https://www.skatteetaten.no/en/person/taxes/get-the-taxes-right/abroad/tax-when-you-move-to-norway>
 - <https://taxsummaries.pwc.com/norway/individual/residence>
 
+### Pakistan (`pk`)
+
+183 days or more in Pakistan in the tax year (1 July to 30 June).
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Pakistani citizens can also be resident if they were not in any other country for more than 182 days in the year, or are not tax resident anywhere else; not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/pakistan/individual/residence>
+
 ### Panama (`pa`)
 
 More than 183 days in Panama in the year while generating income there.
@@ -667,6 +1026,19 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/panama/individual/residence>
+
+### Paraguay (`py`)
+
+More than 120 days in Paraguay in a year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The year is taken as the calendar year.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/paraguay/individual/residence>
 
 ### Peru (`pe`)
 
@@ -706,6 +1078,7 @@ Notes:
 
 Sources:
 
+- <https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Poland-Tax-Residency.pdf>
 - <https://taxsummaries.pwc.com/poland/individual/residence>
 
 ### Portugal (`pt`)
@@ -714,13 +1087,15 @@ More than 183 days, consecutive or not, in any 12-month period that starts or en
 
 Notes:
 
-- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- A day of presence is any full or partial day that includes an overnight stay in Portugal, so days are counted at midnight.
 - The 12-month window is approximated as 365 days.
-- Keeping a habitual residence in Portugal is a separate test and is not assessed.
+- Having a home in Portugal you intend to keep as your habitual residence is a separate test and is not assessed.
 
 Sources:
 
-- <https://taxsummaries.pwc.com/portugal/individual/residence>
+- <https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/pages/irs16.aspx>
+- <https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00505.aspx>
+- <https://search.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Portugal-Tax-Residency.pdf>
 
 ### Qatar (`qa`)
 
@@ -785,6 +1160,20 @@ Sources:
 
 - <https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en>
 - <https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/border-crossing_en>
+
+### Serbia (`rs`)
+
+183 days or more, continuous or with breaks, in a 12-month period that begins or ends in the tax year.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- Residence or centre of business and vital interests in Serbia are separate tests and are not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/serbia/individual/residence>
 
 ### Singapore (`sg`)
 
@@ -869,25 +1258,43 @@ Notes:
 
 Sources:
 
+- <https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Spain-Tax-Residency.pdf>
 - <https://taxsummaries.pwc.com/spain/individual/residence>
 
-### Sweden (`se`)
+### Sri Lanka (`lk`)
 
-A continuous stay of at least six months (temporary absences included) can make you resident on its own.
+183 days or more in any 12-month period that starts or ends during the year of assessment.
 
 Notes:
 
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- The year of assessment is taken as 1 April to 31 March.
+- Residing in Sri Lanka is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/sri-lanka/individual/residence>
+
+### Sweden (`se`)
+
+Staying in Sweden for at least six months in a row makes you resident (stadigvarande vistelse); shorter breaks, such as visits home, do not interrupt it.
+
+Notes:
+
+- Only days with an overnight stay (dygnsvila) in Sweden count, so days are counted at midnight.
 - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
-- A proposed rule (160 days in a calendar year, counting only overnight stays) is not in force and is not used.
 - Living in Sweden or having an essential connection to Sweden are separate tests and are not assessed.
 
 Sources:
 
+- <https://www.skatteverket.se/skatter/internationellt/main/norge/begrsksky.4.65fc817e1077c25b8328000206.html>
+- <https://www.riksdagen.se/sv/dokument-och-lagar/dokument/_he01sku4/>
 - <https://taxsummaries.pwc.com/sweden/individual/residence>
 
 ### Switzerland (`ch`)
 
-A stay of at least 30 consecutive days with gainful activity, or 90 consecutive days without; short absences ignored.
+Tax residence (steuerrechtlicher Aufenthalt) after staying in Switzerland, regardless of temporary interruptions, for at least 30 days while working or at least 90 days without working (DBG article 3).
 
 Facts you can set in the options:
 
@@ -900,6 +1307,7 @@ Notes:
 
 Sources:
 
+- <https://www.lexfind.ch/tolv/147158/de>
 - <https://taxsummaries.pwc.com/switzerland/individual/residence>
 
 ### Taiwan (`tw`)
@@ -915,6 +1323,20 @@ Sources:
 
 - <https://taxsummaries.pwc.com/taiwan/individual/residence>
 
+### Tanzania (`tz`)
+
+Without a permanent home in Tanzania: 183 days in the year of income, or an average of 122 days a year over this year and the two before.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The year of income is taken as the calendar year.
+- With a permanent home in Tanzania, any visit in the year makes you resident; not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/tanzania/individual/residence>
+
 ### Thailand (`th`)
 
 180 days or more in Thailand in the calendar year, added up across stays.
@@ -925,7 +1347,21 @@ Notes:
 
 Sources:
 
+- <https://rd.go.th/fileadmin/download/english_form/2024/GUIDE_90_67_Complete.pdf>
 - <https://taxsummaries.pwc.com/thailand/individual/residence>
+
+### Tunisia (`tn`)
+
+With a principal home abroad, stays in Tunisia totalling at least 183 days in a calendar year make you resident.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Domicile (principal residence) in Tunisia is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/tunisia/individual/residence>
 
 ### Turkey (`tr`)
 
@@ -941,6 +1377,34 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/turkey/individual/residence>
+
+### Uganda (`ug`)
+
+183 days or more in any 12-month period starting or ending in the year of income, or present in this and each of the two previous years averaging more than 122 days.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The 12-month window is approximated as 365 days.
+- The year of income is taken as 1 July to 30 June.
+- A permanent home in Uganda is a separate test and is not assessed.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/uganda/individual/residence>
+
+### Ukraine (`ua`)
+
+Residence follows your place of abode and centre of vital interests; the 183-day test in the calendar year applies only when those do not decide.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- Because the day test is only a fallback, the result is indicative.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/ukraine/individual/residence>
 
 ### United Arab Emirates (`ae`)
 
@@ -1029,3 +1493,17 @@ Notes:
 Sources:
 
 - <https://taxsummaries.pwc.com/vietnam/individual/residence>
+
+### Zambia (`zm`)
+
+183 days or more in a charge year makes you resident; otherwise residence depends on whether you are there only for a temporary purpose.
+
+Notes:
+
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+- The charge year is taken as the calendar year.
+- The main test is intention (more than a temporary purpose), so the result is indicative.
+
+Sources:
+
+- <https://taxsummaries.pwc.com/zambia/individual/residence>

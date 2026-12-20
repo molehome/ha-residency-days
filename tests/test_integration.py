@@ -37,6 +37,8 @@ def test_geo_lookup() -> None:
     assert geo.country_at(1.2903, 103.8519) == "SG"
     assert geo.country_at(31.2304, 121.4737) == "CN"
     assert geo.country_at(22.3193, 114.1694) == "HK"
+    assert geo.country_at(36.1408, -5.3536) == "GI"  # Gibraltar, inside Spain's coarse outline
+    assert geo.country_at(36.72, -4.42) == "ES"  # Malaga
     assert geo.country_at(0.0, -30.0) is None  # mid-Atlantic
     assert geo.timezone_for("US", 34.05, -118.24) == "America/Los_Angeles"
     assert geo.timezone_for("IE") == "Europe/Dublin"
@@ -335,3 +337,30 @@ async def test_countries_sensor_and_suggestion(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert "pt" in entry.options[CONF_RULES]
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"suggest_{entry.entry_id}_pt") is None
+
+
+async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
+    """The templates in docs/dashboard.yaml render against real entities."""
+    from pathlib import Path
+
+    from homeassistant.helpers.template import Template
+    import yaml
+
+    await _setup(hass, DUBLIN, ["ie", "schengen"])
+    card = yaml.safe_load((Path(__file__).parent.parent / "docs" / "dashboard.yaml").read_text())
+    markdowns = [c["content"] for c in card["cards"] if c["type"] == "markdown"]
+    by_country = Template(markdowns[0], hass).async_render(parse_result=False)
+    assert "| Ireland | 1 |" in by_country
+    tests = Template(markdowns[1], hass).async_render(parse_result=False)
+    assert "**Ireland**: 1 days in" in tests
+    assert "below threshold (182 to go)" in tests
+    for c in card["cards"]:
+        for e in c.get("entities", []):
+            assert e["entity"].startswith(("sensor.alex_residency_", "binary_sensor.alex_residency_"))
+    for eid in (
+        "sensor.alex_residency_current_country",
+        "sensor.alex_residency_countries_this_year",
+        "sensor.alex_residency_schengen_area_90_180_days_remaining",
+        "binary_sensor.alex_residency_location_data_gap",
+    ):
+        assert hass.states.get(eid) is not None, eid

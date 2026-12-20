@@ -1,0 +1,28 @@
+id: li
+name: Liechtenstein
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 'Habitual residence: living in Liechtenstein for more than six months makes you resident.'
+territory:
+- LI
+home_countries:
+- LI
+sources:
+- https://taxsummaries.pwc.com/liechtenstein/individual/residence
+notes:
+- Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days
+  as short. That is an assumption, not law.
+- Domicile (living there with the intention to stay permanently) is a separate test and is not assessed.
+versions:
+- effective_from: 2011-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: stay
+    label: Stay of more than six months
+    type: continuous
+    max_absence_days: 14
+    more_than: 183

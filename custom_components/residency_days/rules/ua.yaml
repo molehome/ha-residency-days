@@ -1,0 +1,28 @@
+id: ua
+name: Ukraine
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Residence follows your place of abode and centre of vital interests; the 183-day test in the calendar year applies
+  only when those do not decide.
+territory:
+- UA
+home_countries:
+- UA
+sources:
+- https://taxsummaries.pwc.com/ukraine/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Because the day test is only a fallback, the result is indicative.
+versions:
+- effective_from: 2011-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the tax year
+    type: threshold
+    at_least: 183

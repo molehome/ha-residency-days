@@ -31,9 +31,11 @@ def test_services_documented() -> None:
 
 
 def test_docs_up_to_date(tmp_path) -> None:
-    before = (ROOT / "docs" / "jurisdictions.md").read_text()
+    files = [ROOT / "docs" / "jurisdictions.md", ROOT / "docs" / "sources.md", ROOT / "README.md"]
+    before = [f.read_text() for f in files]
     subprocess.run([sys.executable, str(ROOT / "scripts" / "build_docs.py")], check=True, capture_output=True)
-    assert (ROOT / "docs" / "jurisdictions.md").read_text() == before, "run scripts/build_docs.py"
+    for f, old in zip(files, before, strict=True):
+        assert f.read_text() == old, f"run scripts/build_docs.py ({f.name} is out of date)"
 
 
 def test_translations_up_to_date() -> None:
