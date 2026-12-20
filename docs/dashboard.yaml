@@ -1,0 +1,44 @@
+# Example dashboard card for one tracked person.
+# Replace "alex" with your person's slug (the first part of their Residency Days entity ids)
+# and the jurisdiction sensors with the ones you track.
+# Paste into a dashboard: Edit dashboard -> Add card -> Manual.
+type: vertical-stack
+cards:
+  - type: entities
+    title: Alex - residency
+    entities:
+      - entity: sensor.alex_residency_current_country
+        name: Now in
+      - entity: sensor.alex_residency_countries_this_year
+        name: Countries this year
+      - entity: sensor.alex_residency_united_kingdom_days
+        name: UK days (tax year)
+      - entity: sensor.alex_residency_united_states_days
+        name: US days
+      - entity: sensor.alex_residency_schengen_area_90_180_days_remaining
+        name: Schengen days left
+      - entity: binary_sensor.alex_residency_location_data_gap
+        name: Location gap
+  - type: markdown
+    title: Days by country this year
+    content: |
+      {% set s = 'sensor.alex_residency_countries_this_year' %}
+      {% set days = state_attr(s, 'days') or {} %}
+      {% set names = state_attr(s, 'names') or {} %}
+      | Country | Days |
+      |---|---:|
+      {% for code, n in days.items() -%}
+      | {{ names.get(code, code) }} | {{ n }} |
+      {% endfor %}
+  - type: markdown
+    title: Residency tests
+    content: |
+      {% for s in states.sensor
+           | selectattr('entity_id', 'search', '^sensor[.]alex_residency_.*_days$')
+           | selectattr('attributes.status', 'defined') -%}
+      **{{ s.attributes.jurisdiction }}**: {{ s.state }} days in {{ s.attributes.period }},
+      {{ s.attributes.status | replace('_', ' ') }}
+      {%- if s.attributes.days_to_threshold %} ({{ s.attributes.days_to_threshold }} to go){% endif %}
+      {%- if s.attributes.incomplete_days %}, {{ s.attributes.incomplete_days }} days with gaps{% endif %}
+
+      {% endfor %}

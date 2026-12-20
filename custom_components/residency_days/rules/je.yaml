@@ -1,0 +1,50 @@
+id: je
+name: Jersey
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Resident in a tax year (calendar year) if present for 183 days, if you keep a place of abode in Jersey and stay one
+  night, or if your visits average more than three months a year.
+territory:
+- JE
+home_countries:
+- JE
+sources:
+- https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Jersey-Residency.pdf
+- https://www.gov.je/TaxesMoney/IncomeTax/Technical/Guidelines/pages/2022budgettaxsummary.aspx
+- https://www.gov.je/TaxesMoney/IncomeTax/Individuals/IncomeTaxCircumstances/Pages/ResidencyForJerseyTax.aspx
+facts:
+- id: je_place_of_abode
+  label: Do you maintain a place of abode in Jersey?
+  type: bool
+  default: false
+notes:
+- A day counts if you are in Jersey at midnight.
+- The four-year average test is applied to the four years before this one; residence then starts from the following year.
+- Days you were prevented from leaving by exceptional circumstances may be disregarded; exclude them with residency_days.exclude_days.
+versions:
+- effective_from: 2022-01-01
+  day_definition: midnight
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the tax year
+    type: threshold
+    at_least: 183
+  - id: abode_night
+    label: One night with a place of abode
+    type: threshold
+    at_least: 1
+    applies_if: je_place_of_abode
+  - id: four_year_average
+    label: Visits averaging more than 90 days a year over the previous four years
+    type: lookback
+    weights:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1
+    more_than: 360

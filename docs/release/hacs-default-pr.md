@@ -1,0 +1,48 @@
+# Submission to the HACS default repository list
+
+Do this only after the v0.1.0 GitHub release is published and its checks have passed.
+
+1. Fork `hacs/default` **from your personal account** (the PR must be editable by maintainers, so not from an organisation).
+2. In the file `integration`, add this line in alphabetical order:
+
+   ```
+   "molehome/ha-residency-days",
+   ```
+
+3. Open the pull request with this text:
+
+---
+
+**Title:** Adds new integration [molehome/ha-residency-days]
+
+**Body:**
+
+<!-- Use the template in the hacs/default repository; fill in as below -->
+
+## Checklist
+
+- [x] I'm the owner or a major contributor of this repository
+- [x] The repository is public and on GitHub
+- [x] It can be added to HACS as a custom repository
+- [x] It passes the HACS action and hassfest with no errors or ignores
+- [x] It has a full GitHub release (v0.1.0) created after the actions succeeded
+- [x] It has brand images in `custom_components/residency_days/brand/`
+- [x] The domain `residency_days` does not clash with a core integration
+- [x] It has a description, issues enabled and topics
+- [x] It has an OSI-approved licence (MIT)
+
+## Link to current release
+
+https://github.com/molehome/ha-residency-days/releases/tag/v0.1.0
+
+## Link to successful HACS action (without the `ignore` key)
+
+<link to the Validate workflow run on the release commit>
+
+## Link to successful hassfest action (if integration)
+
+<same Validate run - hassfest job>
+
+---
+
+4. Wait for the automated checks on the PR; fix anything they flag and push to the same fork branch.

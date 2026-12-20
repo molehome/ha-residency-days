@@ -63,6 +63,7 @@
           "uk_ties": "How many UK ties do you have this tax year (family, accommodation, work, 90-day, country)? 0 to 5",
           "in_visiting_citizen_or_pio": "Are you an Indian citizen or person of Indian origin visiting India (or a citizen who left India for employment abroad)?",
           "in_visiting_high_income": "Are you a visiting citizen or person of Indian origin with Indian income over INR 15 lakh?",
+          "je_place_of_abode": "Do you maintain a place of abode in Jersey?",
           "sa_permanent_residence": "Do you have a permanent place of residence in Saudi Arabia?",
           "schengen_90_180_applies": "Does the 90/180-day limit apply to you (you are not an EU/EEA/Swiss citizen and have no Schengen residence permit or long-stay visa)?",
           "us_green_card": "Do you hold a US green card (lawful permanent resident)?"

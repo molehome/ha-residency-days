@@ -2,24 +2,29 @@ id: pt
 name: Portugal
 kind: tax
 confidence: day_test
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
 summary: More than 183 days, consecutive or not, in any 12-month period that starts or ends in the tax year.
-territory: [PT]
-home_countries: [PT]
+territory:
+- PT
+home_countries:
+- PT
 sources:
-  - https://taxsummaries.pwc.com/portugal/individual/residence
+- https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/pages/irs16.aspx
+- https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/questoes_frequentes/Pages/faqs-00505.aspx
+- https://search.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Portugal-Tax-Residency.pdf
 notes:
-  - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
-  - The 12-month window is approximated as 365 days.
-  - Keeping a habitual residence in Portugal is a separate test and is not assessed.
+- A day of presence is any full or partial day that includes an overnight stay in Portugal, so days are counted at midnight.
+- The 12-month window is approximated as 365 days.
+- Having a home in Portugal you intend to keep as your habitual residence is a separate test and is not assessed.
 versions:
-  - effective_from: 2015-01-01
-    day_definition: any_part
-    period: {type: calendar_year}
-    tests:
-      - id: rolling_12m
-        label: More than 183 days in a 12-month period touching the tax year
-        type: rolling
-        window_days: 365
-        more_than: 183
+- effective_from: 2015-01-01
+  day_definition: midnight
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days in a 12-month period touching the tax year
+    type: rolling
+    window_days: 365
+    more_than: 183

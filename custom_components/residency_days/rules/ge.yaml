@@ -1,0 +1,29 @@
+id: ge
+name: Georgia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in any continuous 12-month period ending in the tax year.
+territory:
+- GE
+home_countries:
+- GE
+sources:
+- https://taxsummaries.pwc.com/georgia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+versions:
+- effective_from: 2011-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: 183 days in 12 months ending in the year
+    type: rolling
+    window_days: 365
+    at_least: 183
+    anchor: end

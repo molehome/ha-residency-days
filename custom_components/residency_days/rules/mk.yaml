@@ -1,0 +1,29 @@
+id: mk
+name: North Macedonia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more, continuous or not, within any 12-month period.
+territory:
+- MK
+home_countries:
+- MK
+sources:
+- https://taxsummaries.pwc.com/north-macedonia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- A permanent residence in the country is a separate test and is not assessed.
+versions:
+- effective_from: 2015-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: 183 days in any 12-month period
+    type: rolling
+    window_days: 365
+    at_least: 183

@@ -2,23 +2,31 @@ id: de
 name: Germany
 kind: tax
 confidence: indicative
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
-summary: Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not break it.
-territory: [DE]
-home_countries: [DE]
+summary: Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not
+  break it.
+territory:
+- DE
+home_countries:
+- DE
 sources:
-  - https://taxsummaries.pwc.com/germany/individual/residence
+- https://www.gesetze-im-internet.de/ao_1977/__9.html
+- https://taxsummaries.pwc.com/germany/individual/residence
 notes:
-  - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
-  - A residence (Wohnsitz) you keep available in Germany makes you resident regardless of days and is not assessed.
+- Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days
+  as short. That is an assumption, not law.
+- Stays solely for visits, holidays, cures or similar private purposes lasting no more than a year do not count (AO section
+  9); exclude such days with residency_days.exclude_days.
+- A residence (Wohnsitz) you keep available in Germany makes you resident regardless of days and is not assessed.
 versions:
-  - effective_from: 1977-01-01
-    day_definition: any_part
-    period: {type: calendar_year}
-    tests:
-      - id: habitual_abode
-        label: Continuous stay of more than six months
-        type: continuous
-        more_than: 183
-        max_absence_days: 14
+- effective_from: 1977-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: habitual_abode
+    label: Continuous stay of more than six months
+    type: continuous
+    more_than: 183
+    max_absence_days: 14

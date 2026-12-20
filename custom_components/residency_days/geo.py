@@ -61,7 +61,9 @@ def _in_polygon(lon: float, lat: float, poly: dict) -> bool:
 def country_at(lat: float, lon: float) -> str | None:
     """ISO 3166-1 alpha-2 code for a point, or None at sea / unknown."""
     countries = _countries()
-    for code, entry in countries.items():
+    # Small territories (from finer-scale data) first: their larger neighbours overlap them.
+    ordered = sorted(countries.items(), key=lambda ce: not ce[1].get("small", False))
+    for code, entry in ordered:
         for poly in entry["polygons"]:
             if _in_polygon(lon, lat, poly):
                 return code

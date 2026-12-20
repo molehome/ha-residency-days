@@ -1,0 +1,22 @@
+id: im
+name: Isle of Man
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No general definition of residence and no fixed day test; the Assessor considers all the facts, including any intention
+  to establish residence.
+territory:
+- IM
+home_countries:
+- IM
+sources:
+- https://taxsummaries.pwc.com/isle-of-man/individual/residence
+notes:
+- There is no fixed day test, so the days shown are for your records.
+versions:
+- effective_from: 1970-04-06
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests: []

@@ -1,0 +1,37 @@
+id: mu
+name: Mauritius
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in the income year, or 270 days or more over the income year and the two before.
+territory:
+- MU
+home_countries:
+- MU
+sources:
+- https://taxsummaries.pwc.com/mauritius/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The income year is taken as 1 July to 30 June.
+- Domicile in Mauritius is a separate test and is not assessed.
+versions:
+- effective_from: 1996-07-01
+  day_definition: any_part
+  period:
+    type: fiscal_year
+    start: 07-01
+  tests:
+  - id: presence
+    label: 183 days in the income year
+    type: threshold
+    at_least: 183
+  - id: three_years
+    label: 270 days over three income years
+    type: lookback
+    weights:
+    - 1
+    - 1
+    - 1
+    at_least: 270

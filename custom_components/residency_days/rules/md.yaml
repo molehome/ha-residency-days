@@ -1,0 +1,28 @@
+id: md
+name: Moldova
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Physically present in Moldova for more than 183 days in the fiscal (calendar) year.
+territory:
+- MD
+home_countries:
+- MD
+sources:
+- https://taxsummaries.pwc.com/moldova/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The cited source says both "exceeding 183 days" and "at least 183 days"; the stricter "more than 183" is used.
+- A permanent domicile in Moldova is a separate test and is not assessed.
+versions:
+- effective_from: 1998-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 183 days in the fiscal year
+    type: threshold
+    more_than: 183

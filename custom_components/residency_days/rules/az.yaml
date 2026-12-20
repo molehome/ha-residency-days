@@ -1,0 +1,28 @@
+id: az
+name: Azerbaijan
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 182 days in Azerbaijan in the calendar year.
+territory:
+- AZ
+home_countries:
+- AZ
+sources:
+- https://taxsummaries.pwc.com/azerbaijan/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Time spent as a diplomat, consular official or international organisation employee does not count; exclude it with residency_days.exclude_days.
+- Permanent stay, vital interests, regular residence and citizenship criteria are not assessed.
+versions:
+- effective_from: 2001-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 182 days in the calendar year
+    type: threshold
+    more_than: 182

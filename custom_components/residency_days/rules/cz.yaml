@@ -2,7 +2,7 @@ id: cz
 name: Czech Republic
 kind: tax
 confidence: day_test
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
 summary: 183 days or more of physical presence in the calendar year.
 territory:
@@ -10,9 +10,10 @@ territory:
 home_countries:
 - CZ
 sources:
+- https://financnisprava.gov.cz/assets/cs/prilohy/ms-prime-dane/GFR_met_informace_danova_rezidence_2026_FS.pdf
 - https://taxsummaries.pwc.com/czech-republic/individual/residence
 notes:
-- Arrival and departure days both count.
+- Every started day counts, including arrival and departure days.
 - A permanent home in the Czech Republic is a separate test and is not assessed.
 versions:
 - effective_from: 1993-01-01
