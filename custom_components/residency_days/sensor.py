@@ -22,7 +22,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ResidencyConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[SensorEntity] = [CurrentCountrySensor(coordinator)]
+    entities: list[SensorEntity] = [CurrentCountrySensor(coordinator), CountriesThisYearSensor(coordinator)]
     for rule in coordinator.rules:
         if rule.kind == "stay_limit":
             entities.append(StayLimitSensor(coordinator, rule, "used"))
@@ -54,6 +54,29 @@ class CurrentCountrySensor(ResidencyEntity, SensorEntity):
         }
 
 
+class CountriesThisYearSensor(ResidencyEntity, SensorEntity):
+    """Number of countries visited this calendar year; days per country as attributes."""
+
+    _attr_translation_key = "countries_this_year"
+    _attr_native_unit_of_measurement = "countries"
+
+    def __init__(self, coordinator: ResidencyCoordinator) -> None:
+        super().__init__(coordinator, "countries_this_year")
+
+    @property
+    def native_value(self) -> int:
+        return len(self.coordinator.data.country_days)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        d = self.coordinator.data
+        return {
+            "year": d.today.year,
+            "days": dict(d.country_days),
+            "names": {c: geo.country_name(c) for c in d.country_days},
+        }
+
+
 def _result_attributes(rule: Rule, res: RuleResult) -> dict[str, Any]:
     attrs: dict[str, Any] = {
         "jurisdiction": rule.name,
@@ -81,6 +104,8 @@ def _result_attributes(rule: Rule, res: RuleResult) -> dict[str, Any]:
         ],
         "summary": rule.summary,
         "sources": list(rule.sources),
+        "verification": rule.verification,
+        "last_reviewed": rule.last_reviewed.isoformat() if rule.last_reviewed else None,
     }
     if res.deemed_days:
         attrs["deemed_days"] = res.deemed_days

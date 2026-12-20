@@ -11,8 +11,11 @@ Every rule needs:
 - `sources`: at least one `https://` link, preferably the tax authority's own page.
 - `versions`: each with `effective_from`, so past years keep being counted by the rule that applied then. When a law changes, **add a version**; don't edit the old one.
 - `confidence`: `day_test` for a mechanical day count, `indicative` where the law has no fixed test or leaves terms undefined.
+- `verification`: `official` if you checked the tax authority's own guidance or the law; `secondary` for a reputable adviser summary.
+- `last_reviewed`: the date you checked it. Bump it whenever you re-check a rule, even if nothing changed.
+- Optional `resident_if`: `citizen:XX` entries or fact ids that make someone resident regardless of days (e.g. US citizenship).
 
-Test types: `threshold`, `lookback` (weighted years), `rolling` (any N-day window), `continuous` (stay with allowed short absences), `uk_srt`, `stay_limit`.
+Test types: `threshold`, `lookback` (weighted years; options `current_at_least`, `count_period_if_at_least`, `previous_each_more_than`, `any_period_at_least`), `rolling` (any N-day window; `anchor: end` when the window must end in the tax year), `continuous` (stay with allowed short absences), `uk_srt`, `stay_limit`.
 
 Day definitions: `any_part`, `fraction`, `midnight`, `full_day`.
 
@@ -20,7 +23,7 @@ Day definitions: `any_part`, `fraction`, `midnight`, `full_day`.
 
 1. Add or update the rule file.
 2. Add a test in `tests/test_engine.py`, ideally a worked example published by the tax authority.
-3. Run `python scripts/build_docs.py` to regenerate `docs/jurisdictions.md`.
+3. Run `python scripts/build_docs.py` and `python scripts/build_translations.py` to regenerate the docs and translations.
 4. Run `ruff check . && ruff format --check . && pytest`.
 
 Pull requests that change `.github/workflows/`, `manifest.json` or any Python file get extra scrutiny.

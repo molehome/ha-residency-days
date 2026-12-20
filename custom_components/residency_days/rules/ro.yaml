@@ -1,0 +1,30 @@
+id: ro
+name: Romania
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in any 12 consecutive months ending in the calendar year.
+territory:
+- RO
+home_countries:
+- RO
+sources:
+- https://taxsummaries.pwc.com/romania/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Domicile and centre of vital interests in Romania are separate tests and are not assessed.
+versions:
+- effective_from: 2016-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days in 12 months ending in the year
+    type: rolling
+    window_days: 365
+    more_than: 183
+    anchor: end

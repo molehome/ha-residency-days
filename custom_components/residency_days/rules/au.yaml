@@ -2,6 +2,8 @@ id: au
 name: Australia
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: 183-day test - 183 days or more in the income year (1 July to 30 June), unless your usual place of abode is outside Australia.
 territory: [AU]
 home_countries: [AU]

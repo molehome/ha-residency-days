@@ -2,6 +2,8 @@ id: at
 name: Austria
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: Habitual abode - resident in any event after a stay of more than six months.
 territory: [AT]
 home_countries: [AT]

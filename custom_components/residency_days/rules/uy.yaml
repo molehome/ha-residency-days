@@ -1,0 +1,29 @@
+id: uy
+name: Uruguay
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Uruguay in the calendar year; sporadic absences count towards it.
+territory:
+- UY
+home_countries:
+- UY
+sources:
+- https://taxsummaries.pwc.com/uruguay/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The period is taken as the calendar year.
+- Sporadic absences count towards the total; only actual days in Uruguay are counted here.
+- Centre of activities or economic interests in Uruguay are separate tests and are not assessed.
+versions:
+- effective_from: 2007-07-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 183 days in the year
+    type: threshold
+    more_than: 183

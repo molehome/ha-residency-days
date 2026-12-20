@@ -2,6 +2,8 @@ id: gb
 name: United Kingdom
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Statutory Residence Test - days are counted at midnight; 183+ days is automatically UK resident, fewer than 16 (or 46) automatically not, in between it depends on your UK ties.
 territory: [GB]
 home_countries: [GB]

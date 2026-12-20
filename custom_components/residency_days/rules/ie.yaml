@@ -2,6 +2,8 @@ id: ie
 name: Ireland
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Resident with 183 days in the tax year, or 280 days over this year and last (years with 30 days or fewer are ignored).
 territory: [IE]
 home_countries: [IE]

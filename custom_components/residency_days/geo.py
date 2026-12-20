@@ -99,3 +99,8 @@ def timezone_for(country: str | None, lat: float | None = None, lon: float | Non
         return zones[0][2]
     scale = math.cos(math.radians(lat))
     return min(zones, key=lambda z: ((z[1] - lon) * scale) ** 2 + (z[0] - lat) ** 2)[2]
+
+
+def all_countries() -> list[tuple[str, str]]:
+    """(code, name) for every country in the bundled data, sorted by name."""
+    return sorted(((c, e["name"]) for c, e in _countries().items()), key=lambda ce: ce[1])

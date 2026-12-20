@@ -2,6 +2,8 @@ id: ae
 name: United Arab Emirates
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: 183 days in a consecutive 12-month period, or 90 days if you are a UAE or GCC national or residence-permit holder with a permanent home or job in the UAE.
 territory: [AE]
 home_countries: [AE]

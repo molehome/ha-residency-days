@@ -1,6 +1,6 @@
 # Residency Days
 
-A Home Assistant integration that counts how many days each person spends in each country, and checks those days against the tax-residency day tests of 25 countries and the Schengen 90/180-day limit.
+A Home Assistant integration that counts how many days each person spends in each country, and checks those days against the tax-residency rules of 66 countries and the Schengen 90/180-day limit. Days are counted for every country visited, whether or not it has a rule.
 
 It runs entirely inside Home Assistant. Location is looked up offline from bundled public-domain country shapes, and **only country codes and time zones are stored, never coordinates**.
 
@@ -13,15 +13,23 @@ For each tracked person:
 | Entity | What it shows |
 |---|---|
 | `sensor.<person>_residency_current_country` | ISO code of the country they are in now |
+| `sensor.<person>_residency_countries_this_year` | Number of countries visited this calendar year; days per country as attributes |
 | `sensor.<person>_residency_<jurisdiction>_days` | Days counted in the current tax period, with the status of each test as attributes |
 | `sensor.<person>_residency_schengen_area_90_180_days_used` / `_remaining` | Days used and left in the rolling 180-day window |
 | `binary_sensor.<person>_residency_location_data_gap` | On when no location has been recorded for too long (also raises a Repairs issue) |
 
-Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `needs_facts`, `indicative`), `threshold_days`, `days_to_threshold`, `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
+Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold`, `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
 
 ## Jurisdictions
 
-United States, United Kingdom, Germany, Netherlands, France, Canada, Australia, Italy, Spain, Ireland, Switzerland, Sweden, Belgium, Austria, Poland, Denmark, Norway, Portugal, United Arab Emirates, Singapore, India, New Zealand, South Africa, Thailand, China (mainland), plus the Schengen 90/180 rule.
+66 countries plus the Schengen 90/180 rule:
+
+- **Europe:** Austria, Belgium, Bulgaria, Croatia, Cyprus, Czech Republic, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden, Switzerland, Turkey, United Kingdom
+- **Americas:** Argentina, Brazil, Canada, Chile, Colombia, Costa Rica, Mexico, Panama, Peru, United States, Uruguay
+- **Asia-Pacific:** Australia, China (mainland), Hong Kong, India, Indonesia, Japan, Malaysia, New Zealand, Philippines, Singapore, South Korea, Taiwan, Thailand, Vietnam
+- **Middle East and Africa:** Egypt, Israel, Kenya, Morocco, Nigeria, Qatar, Saudi Arabia, South Africa, United Arab Emirates
+
+Every rule records its sources, a `verification` level (`official` = checked against the tax authority or the law; `secondary` = checked against a Big Four country summary) and a `last_reviewed` date. A monthly CI job flags any rule not reviewed for a year.
 
 Countries count a "day" differently, and the integration follows each one: any part of a day (most countries), present at midnight (UK), any fraction of a day (Italy), or full 24 hours only (China). Rules with no fixed day test (Netherlands, Belgium, France) or with undefined terms (the six-month "habitual abode" tests in Germany, Austria, Sweden, Denmark and Switzerland) are marked **indicative**.
 
@@ -46,9 +54,20 @@ Copy `custom_components/residency_days` into your `config/custom_components/` fo
 |---|---|
 | Person | The `person` entity to track (one entry per person) |
 | Location source | Optional. Empty uses the person's own GPS. A Companion app **geocoded location** sensor is the most accurate source, because it reports the country and time zone directly |
-| Jurisdictions | Which rules to evaluate. Defaults to your Home Assistant country plus Schengen |
+| Citizenships | All the person's nationalities |
+| Tax countries | Where they are tax resident or file returns |
 
-Under **Configure** you can change the jurisdictions, the gap-alert threshold, and answer the facts some rules need (for example your UK ties, or whether the Schengen limit applies to you).
+The next step suggests jurisdictions from those answers, and you can add or remove any:
+
+- every tax country's rule is switched on;
+- citizenship-based taxation is applied: a US citizen (or green card holder) shows as `resident_by_status` for the US whatever the day count;
+- facts follow from citizenship. For example, the Schengen 90/180 limit is on only if none of the citizenships is EU/EEA/Swiss.
+
+**Multiple nationalities:** a UK and US citizen filing in the UK gets the UK Statutory Residence Test, the US (resident by citizenship) and the Schengen limit (a UK passport is non-EU). An Irish and UK citizen gets no Schengen limit.
+
+**Suggestions:** once someone has spent 30 days (configurable) in a country this year whose rule isn't tracked, a Repairs item offers to add it with one click.
+
+Under **Configure** you can change all of this, the gap-alert threshold, and answer the facts some rules need (for example your UK ties). Answers implied by citizenship are pre-filled.
 
 The location is sampled every hour and whenever the source changes country. Each sample is assumed to hold until the next one, for up to 36 hours; after that the time is unknown and shows up as `incomplete_days`.
 

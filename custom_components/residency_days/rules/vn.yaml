@@ -1,0 +1,34 @@
+id: vn
+name: Vietnam
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in the calendar year, or in the 12 consecutive months from arrival.
+territory:
+- VN
+home_countries:
+- VN
+sources:
+- https://taxsummaries.pwc.com/vietnam/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- A permanent residence in Vietnam (registered residence or a rented home with a fixed lease) is a separate test and is not
+  assessed.
+versions:
+- effective_from: 2009-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: calendar
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183
+  - id: rolling_12m
+    label: 183 days in 12 consecutive months
+    type: rolling
+    window_days: 365
+    at_least: 183

@@ -2,6 +2,8 @@ id: ch
 name: Switzerland
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: A stay of at least 30 consecutive days with gainful activity, or 90 consecutive days without; short absences ignored.
 territory: [CH]
 home_countries: [CH]

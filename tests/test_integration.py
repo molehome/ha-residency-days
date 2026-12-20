@@ -63,31 +63,32 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     hass.states.async_set(PERSON, "home", {"friendly_name": "Alex"})
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PERSON: PERSON, "citizenships": ["GB", "US"], "tax_countries": ["GB"]}
+    )
+    assert result["step_id"] == "rules"
     schema_defaults = {
         str(k): k.default() for k in result["data_schema"].schema if hasattr(k, "default") and callable(k.default)
     }
-    assert schema_defaults[CONF_RULES] == ["gb", "schengen"]
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_PERSON: PERSON, CONF_RULES: ["gb", "us"]}
-    )
+    assert schema_defaults[CONF_RULES] == ["gb", "us", "schengen"]
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_RULES: ["gb", "us"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Alex"
     assert result["options"][CONF_RULES] == ["gb", "us"]
+    assert result["options"]["citizenships"] == ["GB", "US"]
     await hass.async_block_till_done()
+    us_days = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{result['result'].entry_id}_days_us")
+    assert hass.states.get(us_days).attributes["status"] == "resident_by_status"
 
     # duplicate person aborts
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_PERSON: PERSON, CONF_RULES: ["gb"]}
-    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PERSON: PERSON})
     assert result["type"] is FlowResultType.ABORT
 
 
 async def test_config_flow_errors(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_PERSON: "person.ghost", CONF_RULES: ["gb"]}
-    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_PERSON: "person.ghost"})
     assert result["errors"] == {CONF_PERSON: "person_not_found"}
 
 
@@ -259,7 +260,8 @@ async def test_options_flow_with_facts(hass: HomeAssistant) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_RULES: ["gb", "schengen"], CONF_GAP_HOURS: 48}
+        result["flow_id"],
+        {CONF_RULES: ["gb", "schengen"], CONF_GAP_HOURS: 48, "suggest_days": 30, "citizenships": ["GB"]},
     )
     assert result["step_id"] == "facts"
     result = await hass.config_entries.options.async_configure(
@@ -268,11 +270,13 @@ async def test_options_flow_with_facts(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
+    # a UK citizen is subject to the Schengen limit, so answering "no" is an explicit override
     assert entry.options[CONF_FACTS] == {
         "uk_resident_prior_3_years": True,
         "uk_ties": 2,
         "schengen_90_180_applies": False,
     }
+    assert entry.runtime_data.facts["citizenships"] == ["GB"]
     assert entry.options[CONF_GAP_HOURS] == 48
     ent = er.async_get(hass)
     used = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_schengen_used")
@@ -294,3 +298,40 @@ async def test_unload(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.NOT_LOADED
+
+
+async def test_countries_sensor_and_suggestion(hass: HomeAssistant) -> None:
+    from homeassistant.components.repairs import DOMAIN as REPAIRS_DOMAIN
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.residency_days.repairs import async_create_fix_flow
+
+    assert await async_setup_component(hass, REPAIRS_DOMAIN, {})
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    today = date.today()
+    start = date(today.year, 1, 1)
+    end = min(start + timedelta(days=39), today - timedelta(days=1))
+    await hass.services.async_call(
+        DOMAIN,
+        "add_manual_days",
+        {CONF_PERSON: PERSON, "start_date": start, "end_date": end, "country": "PT"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    ent = er.async_get(hass)
+    countries = hass.states.get(ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_countries_this_year"))
+    assert countries.attributes["days"]["PT"] == (end - start).days + 1
+    expect_issue = (end - start).days + 1 >= 30
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"suggest_{entry.entry_id}_pt")
+    assert (issue is not None) is expect_issue
+    if not expect_issue:
+        return
+    flow = await async_create_fix_flow(hass, issue.issue_id, issue.data)
+    flow.hass = hass
+    result = await flow.async_step_init()
+    assert result["step_id"] == "confirm"
+    result = await flow.async_step_confirm({})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert "pt" in entry.options[CONF_RULES]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"suggest_{entry.entry_id}_pt") is None

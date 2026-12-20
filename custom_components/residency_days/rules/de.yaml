@@ -2,6 +2,8 @@ id: de
 name: Germany
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not break it.
 territory: [DE]
 home_countries: [DE]

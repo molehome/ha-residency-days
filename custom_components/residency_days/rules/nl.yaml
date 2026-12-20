@@ -2,6 +2,8 @@ id: nl
 name: Netherlands
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: No day test. Residence is judged on all the facts and circumstances.
 territory: [NL]
 home_countries: [NL]

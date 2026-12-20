@@ -2,6 +2,8 @@ id: se
 name: Sweden
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: A continuous stay of at least six months (temporary absences included) can make you resident on its own.
 territory: [SE]
 home_countries: [SE]

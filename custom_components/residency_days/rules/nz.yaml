@@ -2,6 +2,8 @@ id: nz
 name: New Zealand
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: More than 183 days in any 12-month period (part days count as whole days).
 territory: [NZ]
 home_countries: [NZ]

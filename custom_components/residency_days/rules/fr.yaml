@@ -2,6 +2,8 @@ id: fr
 name: France
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: No fixed day test. Residence depends on your home or principal place of stay, your main professional activity, or your centre of economic interests.
 territory: [FR]
 home_countries: [FR]

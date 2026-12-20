@@ -2,6 +2,8 @@ id: ca
 name: Canada
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Sojourner rule - staying 183 days or more in a calendar year makes you a deemed resident for the whole year.
 territory: [CA]
 home_countries: [CA]

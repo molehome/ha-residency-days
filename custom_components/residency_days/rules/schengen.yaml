@@ -2,6 +2,8 @@ id: schengen
 name: Schengen area (90/180)
 kind: stay_limit
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Short stays in the Schengen area are limited to 90 days in any 180-day period. Applies to non-EU/EEA/Swiss citizens without a Schengen residence permit or long-stay visa.
 territory:
   - AT

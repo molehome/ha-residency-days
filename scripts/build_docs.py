@@ -29,8 +29,12 @@ def main() -> None:
         "Generated from the files in `custom_components/residency_days/rules/` by `scripts/build_docs.py`.",
         "Do not edit by hand.",
         "",
-        "| Id | Jurisdiction | Type | Counts | Period | Test |",
-        "|---|---|---|---|---|---|",
+        "**Source**: `official` means checked against the tax authority or the law itself; `secondary` means checked "
+        "against a Big Four firm's country summary (PwC Worldwide Tax Summaries) and should be confirmed against an "
+        "official source.",
+        "",
+        "| Id | Jurisdiction | Type | Counts | Period | Test | Source | Reviewed |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in sorted(rules.values(), key=lambda r: (r.kind != "tax", r.name)):
         v = r.current
@@ -41,7 +45,10 @@ def main() -> None:
         if r.kind == "stay_limit":
             period = f"rolling {v.tests[0]['window_days']} days"
         kind = "stay limit" if r.kind == "stay_limit" else ("day test" if r.confidence == "day_test" else "indicative")
-        out.append(f"| `{r.id}` | {r.name} | {kind} | {DEF[v.day_definition]} | {period} | {r.summary} |")
+        out.append(
+            f"| `{r.id}` | {r.name} | {kind} | {DEF[v.day_definition]} | {period} | {r.summary} "
+            f"| {r.verification} | {r.last_reviewed} |"
+        )
     out += ["", "## Details", ""]
     for r in sorted(rules.values(), key=lambda r: r.name):
         out += [f"### {r.name} (`{r.id}`)", "", r.summary, ""]

@@ -11,9 +11,12 @@ CONF_SOURCE: Final = "source"
 CONF_RULES: Final = "rules"
 CONF_GAP_HOURS: Final = "gap_hours"
 CONF_FACTS: Final = "facts"
+CONF_CITIZENSHIPS: Final = "citizenships"
+CONF_TAX_COUNTRIES: Final = "tax_countries"
+CONF_SUGGEST_DAYS: Final = "suggest_days"
 
 DEFAULT_GAP_HOURS: Final = 26
-DEFAULT_RULES_ALWAYS: Final = ("schengen",)
+DEFAULT_SUGGEST_DAYS: Final = 30
 SAMPLE_INTERVAL_MINUTES: Final = 60
 MIN_RECORD_SPACING_MINUTES: Final = 55
 MAX_GAP_HOURS: Final = 36  # an observation is assumed to hold at most this long

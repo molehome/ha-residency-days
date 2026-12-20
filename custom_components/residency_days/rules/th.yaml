@@ -2,6 +2,8 @@ id: th
 name: Thailand
 kind: tax
 confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
 summary: 180 days or more in Thailand in the calendar year, added up across stays.
 territory: [TH]
 home_countries: [TH]

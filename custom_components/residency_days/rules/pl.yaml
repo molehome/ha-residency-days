@@ -2,6 +2,8 @@ id: pl
 name: Poland
 kind: tax
 confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
 summary: More than 183 days in Poland in the tax year (calendar year).
 territory: [PL]
 home_countries: [PL]

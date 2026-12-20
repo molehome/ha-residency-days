@@ -16,6 +16,8 @@ DAY_DEFINITIONS = {"any_part", "midnight", "full_day", "fraction"}
 TEST_TYPES = {"threshold", "lookback", "rolling", "continuous", "uk_srt", "stay_limit"}
 KINDS = {"tax", "stay_limit"}
 CONFIDENCE = {"day_test", "indicative"}
+VERIFICATION = {"official", "secondary"}
+ROLLING_ANCHORS = {"touch", "end"}
 
 
 class RuleError(ValueError):
@@ -62,6 +64,9 @@ class Rule:
     notes: tuple[str, ...] = ()
     facts: tuple[Fact, ...] = ()
     home_countries: tuple[str, ...] = field(default=())
+    last_reviewed: date | None = None
+    verification: str = "secondary"
+    resident_if: tuple[str, ...] = ()
 
     def territory_on(self, d: date) -> frozenset[str]:
         return frozenset(m.country for m in self.territory if m.active(d))
@@ -116,6 +121,8 @@ def _check_test(test: dict, where: str, fact_ids: set[str]) -> dict:
             parse_weight(w)
     if ttype == "rolling" and not isinstance(test.get("window_days"), int):
         raise RuleError(f"{where}: rolling needs window_days")
+    if ttype == "rolling" and test.get("anchor", "touch") not in ROLLING_ANCHORS:
+        raise RuleError(f"{where}: bad rolling anchor")
     if ttype == "stay_limit":
         for key in ("window_days", "max_days"):
             if not isinstance(test.get(key), int):
@@ -144,12 +151,22 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
     ):
         raise RuleError(f"{source}: needs at least one https source")
 
+    if raw.get("verification") not in VERIFICATION:
+        raise RuleError(f"{source}: verification must be one of {sorted(VERIFICATION)}")
+    last_reviewed = _date(raw.get("last_reviewed"), source) if raw.get("last_reviewed") else None
+    if last_reviewed is None:
+        raise RuleError(f"{source}: missing last_reviewed")
+
     facts = []
     for f in raw.get("facts", []) or []:
         if f.get("type") not in {"bool", "int"} or not isinstance(f.get("id"), str):
             raise RuleError(f"{source}: bad fact {f!r}")
         facts.append(Fact(f["id"], str(f.get("label", f["id"])), f["type"], f.get("default")))
     fact_ids = {f.id for f in facts}
+    resident_if = tuple(str(x) for x in raw.get("resident_if", []) or [])
+    for item in resident_if:
+        if not (item.startswith("citizen:") and len(item) == 10) and item not in fact_ids:
+            raise RuleError(f"{source}: resident_if entry {item!r} is neither citizen:XX nor a fact")
 
     territory = []
     for t in raw.get("territory", []):
@@ -202,6 +219,9 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
         notes=tuple(str(n).strip() for n in raw.get("notes", []) or []),
         facts=tuple(facts),
         home_countries=tuple(c.upper() for c in raw.get("home_countries", []) or []),
+        last_reviewed=last_reviewed,
+        verification=raw["verification"],
+        resident_if=resident_if,
     )
 
 

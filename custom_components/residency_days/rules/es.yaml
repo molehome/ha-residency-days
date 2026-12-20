@@ -2,6 +2,8 @@ id: es
 name: Spain
 kind: tax
 confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
 summary: More than 183 days in Spain in the calendar year.
 territory: [ES]
 home_countries: [ES]

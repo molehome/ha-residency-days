@@ -2,6 +2,8 @@ id: cn
 name: China (mainland)
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: 183 days or more in the calendar year, where only days with a full 24 hours in mainland China count.
 territory: [CN]
 home_countries: [CN]

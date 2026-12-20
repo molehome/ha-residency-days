@@ -2,6 +2,8 @@ id: pt
 name: Portugal
 kind: tax
 confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
 summary: More than 183 days, consecutive or not, in any 12-month period that starts or ends in the tax year.
 territory: [PT]
 home_countries: [PT]

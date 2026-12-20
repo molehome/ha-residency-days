@@ -1,0 +1,31 @@
+id: hu
+name: Hungary
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Hungarian nationals are resident. Others with no clear permanent home or centre of vital interests are resident with
+  183 days in the calendar year.
+territory:
+- HU
+home_countries:
+- HU
+resident_if:
+- citizen:HU
+sources:
+- https://taxsummaries.pwc.com/hungary/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 183-day test only applies in limited cases (EEA registration card holders, or when home and vital interests do not decide),
+  so the result is indicative.
+versions:
+- effective_from: 1996-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183

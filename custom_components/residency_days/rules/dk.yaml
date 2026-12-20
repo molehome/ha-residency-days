@@ -2,6 +2,8 @@ id: dk
 name: Denmark
 kind: tax
 confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
 summary: A stay of at least six consecutive months makes you fully tax liable from the first day; short holiday trips abroad count towards it.
 territory: [DK]
 home_countries: [DK]

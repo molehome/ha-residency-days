@@ -2,15 +2,23 @@ id: us
 name: United States
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Substantial presence test - at least 31 days this year and 183 weighted days over three years (this year x1, last year x1/3, the year before x1/6).
 territory: [US]
+resident_if: ["citizen:US", us_green_card]
+facts:
+  - id: us_green_card
+    label: Do you hold a US green card (lawful permanent resident)?
+    type: bool
+    default: false
 home_countries: [US]
 sources:
   - https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test
   - https://taxsummaries.pwc.com/united-states/individual/residence
 notes:
   - Any part of a day in the US counts as a day.
-  - US citizens and green card holders are US tax residents whatever their day count.
+  - US citizens and green card holders are taxed as US persons whatever their day count; add US to your citizenships, or answer the green card question, and this shows as resident by status.
   - Days that do not count (commuting from Canada or Mexico, transit of under 24 hours, a medical condition that arose in the US, exempt students, teachers and diplomats) can be excluded with the residency_days.exclude_days action.
   - The closer connection exception can still apply below 183 days in the current year (IRS Form 8840).
 versions:

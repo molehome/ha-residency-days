@@ -2,6 +2,8 @@ id: sg
 name: Singapore
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: 183 days or more physically present (or employed) in Singapore in the calendar year before the year of assessment.
 territory: [SG]
 home_countries: [SG]

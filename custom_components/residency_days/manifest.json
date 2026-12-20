@@ -3,7 +3,7 @@
   "name": "Residency Days",
   "codeowners": ["@molehome"],
   "config_flow": true,
-  "dependencies": ["person"],
+  "dependencies": ["person", "repairs"],
   "documentation": "https://github.com/molehome/ha-residency-days",
   "integration_type": "service",
   "iot_class": "calculated",

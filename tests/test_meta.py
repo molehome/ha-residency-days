@@ -36,6 +36,20 @@ def test_docs_up_to_date(tmp_path) -> None:
     assert (ROOT / "docs" / "jurisdictions.md").read_text() == before, "run scripts/build_docs.py"
 
 
+def test_translations_up_to_date() -> None:
+    path = COMP / "translations" / "en.json"
+    before = path.read_text()
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "build_translations.py")], check=True, capture_output=True)
+    assert path.read_text() == before, "run scripts/build_translations.py"
+
+
+def test_rule_age_script_runs() -> None:
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check_rule_age.py"), "100000"], capture_output=True, text=True
+    )
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
 def test_manifest_and_hacs() -> None:
     manifest = json.loads((COMP / "manifest.json").read_text())
     assert manifest["domain"] == "residency_days"

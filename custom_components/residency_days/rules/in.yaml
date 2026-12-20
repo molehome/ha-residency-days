@@ -2,6 +2,8 @@ id: in
 name: India
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: 182 days in the tax year (1 April to 31 March), or 60 days plus 365 days over the four previous years (120 days for visiting citizens and persons of Indian origin with Indian income over INR 15 lakh).
 territory: [IN]
 home_countries: [IN]

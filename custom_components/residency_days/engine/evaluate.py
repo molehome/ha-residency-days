@@ -18,6 +18,7 @@ NEEDS_FACTS = "needs_facts"
 INDICATIVE = "indicative"
 NOT_APPLICABLE = "not_applicable"
 WITHIN_LIMIT = "within_limit"
+RESIDENT_BY_STATUS = "resident_by_status"
 LIMIT_EXCEEDED = "limit_exceeded"
 
 # UK Statutory Residence Test, sufficient ties table (RDR3).
@@ -143,6 +144,16 @@ class Evaluator:
                 return False
         return True
 
+    def _resident_by_status(self, rule: Rule) -> str | None:
+        citizenships = {str(c).upper() for c in self.facts.get("citizenships", []) or []}
+        for item in rule.resident_if:
+            if item.startswith("citizen:"):
+                if item[8:].upper() in citizenships:
+                    return f"citizenship ({item[8:].upper()})"
+            elif self.fact(rule, item):
+                return item
+        return None
+
     # -- helpers ------------------------------------------------------------
 
     @staticmethod
@@ -186,6 +197,11 @@ class Evaluator:
         if "current_more_than" in test and cur <= test["current_more_than"]:
             met = False
             notes.append(f"needs more than {test['current_more_than']} days in the current period")
+        if "any_period_at_least" in test:
+            lim = test["any_period_at_least"]
+            if not any(c["days"] >= lim for c in counts):
+                met = False
+                notes.append(f"one of the periods needs at least {lim} days")
         if "previous_each_more_than" in test:
             lim = test["previous_each_more_than"]
             if any(c["days"] <= lim for c in counts[1:]):
@@ -214,7 +230,7 @@ class Evaluator:
                 run -= flags[idx - win]
             end = lo + timedelta(days=idx)
             start = end - timedelta(days=win - 1)
-            if end in period or start in period:
+            if end in period or (test.get("anchor", "touch") == "touch" and start in period):
                 if run > best:
                     best, best_end = run, end
         met, thr, need = self._cmp(best, test)
@@ -368,6 +384,7 @@ class Evaluator:
             result.days_to_threshold = extra["remaining"]
             return result
 
+        status_reason = self._resident_by_status(rule)
         primary_need: int | None = None
         primary_value: int | None = None
         any_met = False
@@ -415,7 +432,10 @@ class Evaluator:
             if primary_need is None and need is not None:
                 primary_need, primary_value = need, value
 
-        if rule.confidence == "indicative":
+        if status_reason:
+            result.status = RESIDENT_BY_STATUS
+            result.extra["resident_by"] = status_reason
+        elif rule.confidence == "indicative":
             result.status = INDICATIVE
             if version.reference_days and primary_need is None:
                 primary_need, primary_value = version.reference_days, result.days

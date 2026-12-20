@@ -2,6 +2,8 @@ id: za
 name: South Africa
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Physical presence test - more than 91 days this tax year and in each of the five previous years, and more than 915 days in total over those five years.
 territory: [ZA]
 home_countries: [ZA]

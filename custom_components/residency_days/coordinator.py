@@ -20,12 +20,16 @@ from . import geo
 from .const import (
     ATTR_COUNTRY_KEYS,
     ATTR_TZ_KEYS,
+    CONF_CITIZENSHIPS,
     CONF_FACTS,
     CONF_GAP_HOURS,
     CONF_PERSON,
     CONF_RULES,
     CONF_SOURCE,
+    CONF_SUGGEST_DAYS,
+    CONF_TAX_COUNTRIES,
     DEFAULT_GAP_HOURS,
+    DEFAULT_SUGGEST_DAYS,
     DOMAIN,
     MAX_GAP_HOURS,
     MAX_GPS_ACCURACY_M,
@@ -33,6 +37,7 @@ from .const import (
     SAMPLE_INTERVAL_MINUTES,
 )
 from .engine.evaluate import Evaluator, RuleResult
+from .engine.facts import derive_facts, merge_facts, rules_for_country
 from .engine.rules import Rule
 from .engine.timeline import DayRecord, Observation, build_days
 from .store import Store
@@ -52,6 +57,7 @@ class PersonData:
     today: date
     results: dict[str, RuleResult] = field(default_factory=dict)
     tracking_start: date | None = None
+    country_days: dict[str, int] = field(default_factory=dict)
 
 
 def _attr(state: State, keys: tuple[str, ...]) -> Any:
@@ -127,8 +133,21 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         return [self.all_rules[r] for r in self.rule_ids]
 
     @property
+    def citizenships(self) -> list[str]:
+        return list(self.config_entry.options.get(CONF_CITIZENSHIPS, []))
+
+    @property
+    def tax_countries(self) -> list[str]:
+        return list(self.config_entry.options.get(CONF_TAX_COUNTRIES, []))
+
+    @property
+    def suggest_days(self) -> int:
+        return int(self.config_entry.options.get(CONF_SUGGEST_DAYS, DEFAULT_SUGGEST_DAYS))
+
+    @property
     def facts(self) -> dict[str, Any]:
-        return dict(self.config_entry.options.get(CONF_FACTS, {}))
+        derived = derive_facts(self.citizenships, self.tax_countries)
+        return merge_facts(derived, dict(self.config_entry.options.get(CONF_FACTS, {})))
 
     @property
     def gap_hours(self) -> float:
@@ -213,6 +232,12 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
                     break
                 country_since = ob.ts
         gap = last is None or (now - last.ts) > timedelta(hours=self.gap_hours)
+        country_days: dict[str, int] = {}
+        for d, rec in days.items():
+            if d.year == today.year and d <= today:
+                for c in rec.any_part:
+                    if c not in rec.excluded:
+                        country_days[c] = country_days.get(c, 0) + 1
         return PersonData(
             country=last.country if last else None,
             country_since=country_since,
@@ -222,6 +247,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
             today=today,
             results=results,
             tracking_start=tracking_start,
+            country_days=dict(sorted(country_days.items(), key=lambda kv: (-kv[1], kv[0]))),
         )
 
     async def _async_update_data(self) -> PersonData:
@@ -250,6 +276,41 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
             )
         else:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+        self._update_suggestions(data)
+
+    @callback
+    def _update_suggestions(self, data: PersonData) -> None:
+        """Offer rules for countries where this person is spending real time."""
+        entry_id = self.config_entry.entry_id
+        enabled = set(self.rule_ids)
+        wanted: set[str] = set()
+        if self.suggest_days > 0:
+            for country, n in data.country_days.items():
+                if n < self.suggest_days:
+                    continue
+                for rule in rules_for_country(self.all_rules, country):
+                    if rule.id in enabled:
+                        continue
+                    wanted.add(rule.id)
+                    ir.async_create_issue(
+                        self.hass,
+                        DOMAIN,
+                        f"suggest_{entry_id}_{rule.id}",
+                        is_fixable=True,
+                        is_persistent=False,
+                        severity=ir.IssueSeverity.WARNING,
+                        translation_key="suggest_rule",
+                        translation_placeholders={
+                            "person": self.person_name,
+                            "jurisdiction": rule.name,
+                            "days": str(n),
+                            "year": str(data.today.year),
+                        },
+                        data={"entry_id": entry_id, "rule_id": rule.id},
+                    )
+        for rule_id in self.all_rules:
+            if rule_id not in wanted:
+                ir.async_delete_issue(self.hass, DOMAIN, f"suggest_{entry_id}_{rule_id}")
 
     def days_for_export(self, start: date, end: date) -> list[dict[str, Any]]:
         """Blocking: one row per date for the export action."""

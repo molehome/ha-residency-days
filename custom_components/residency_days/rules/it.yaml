@@ -2,6 +2,8 @@ id: it
 name: Italy
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: Physical presence for most of the calendar year (183 days, 184 in a leap year), counting fractions of days.
 territory: [IT]
 home_countries: [IT]

@@ -2,6 +2,8 @@ id: "no"
 name: Norway
 kind: tax
 confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
 summary: More than 183 days in any 12-month period, or more than 270 days in any 36-month period.
 territory: ["NO"]
 home_countries: ["NO"]
