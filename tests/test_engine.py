@@ -503,3 +503,57 @@ def test_transit_midnights_and_points_to_check(rules) -> None:
     assert res.extra["transit_midnights"] == 1
     points = res.as_dict()["points_to_check"]
     assert any("1 midnight in transit" in p for p in points)
+
+
+def test_move_detected_with_days_either_side(rules) -> None:
+    """Someone who moves from the US to the UK mid-year: the UK result lists the arrival, days before and
+    after, and the UK's split-year note; answers for that year can differ from the general ones."""
+    days = stay({}, "US", date(2025, 1, 1), 239)  # to 27 Aug 2025
+    days = stay(days, "GB", date(2025, 8, 28), 300)
+    days = stay(days, "FR", date(2025, 10, 10), 3)  # a short trip is not a move
+    ev = Evaluator(
+        days,
+        date(2026, 6, 1),
+        {"uk_resident_prior_3_years": True, "uk_ties": 2},
+        facts_by_year={2025: {"uk_resident_prior_3_years": False}},
+    )
+    res = ev.evaluate(rules["gb"], date(2025, 6, 1))
+    [move] = res.extra["moves"]
+    assert move == {
+        "date": "2025-08-28",
+        "from": "US",
+        "to": "GB",
+        "left": "2025-08-27",
+        "direction": "arrived",
+        "days_before": 0,
+        "days_after": res.days,
+    }
+    assert res.extra["part_year"]["treatment"] == "split_year"
+    assert any(p.startswith("Arrived on 2025-08-28 (from US)") for p in res.as_dict()["points_to_check"])
+    # The 2025/26 answer is used for 2025/26, the general answer for 2026/27.
+    assert ev.facts_by_year[2025]["uk_resident_prior_3_years"] is False
+    assert ev.fact(rules["gb"], "uk_resident_prior_3_years") is False
+    ev.evaluate(rules["gb"], date(2026, 4, 6))
+    assert ev.fact(rules["gb"], "uk_resident_prior_3_years") is True
+    # The US sees a departure, and a dual-status note.
+    us = ev.evaluate(rules["us"], date(2025, 6, 1))
+    assert us.extra["moves"][0]["direction"] == "left"
+    assert us.extra["part_year"]["treatment"] == "dual_status"
+    # Spain isn't involved, so no move is listed there.
+    assert "moves" not in ev.evaluate(rules["es"], date(2025, 6, 1)).extra
+
+
+def test_several_moves_in_one_year(rules) -> None:
+    days = stay({}, "DE", date(2024, 1, 1), 400)  # to 3 Feb 2025
+    days = stay(days, "FR", date(2025, 2, 4), 100)
+    days = stay(days, "DE", date(2025, 5, 15), 120)
+    days = stay(days, "ES", date(2025, 9, 12), 110)
+    ev = Evaluator(days, date(2025, 12, 31), {})
+    moves = ev.moves(date(2025, 1, 1), date(2025, 12, 31))
+    assert [(m["from"], m["to"], m["date"]) for m in moves] == [
+        ("DE", "FR", "2025-02-04"),
+        ("FR", "DE", "2025-05-15"),
+        ("DE", "ES", "2025-09-12"),
+    ]
+    de = ev.evaluate(rules["de"], date(2025, 6, 1))
+    assert [m["direction"] for m in de.extra["moves"]] == ["left", "arrived", "left"]

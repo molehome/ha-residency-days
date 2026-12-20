@@ -23,6 +23,10 @@ LIMIT_EXCEEDED = "limit_exceeded"
 # Below the threshold, but the period includes days from before tracking began
 # that have not been filled in, so the count may be too low.
 INCOMPLETE_HISTORY = "incomplete_history"
+# A run of at least this many midnights in one country counts as living there, for spotting moves.
+MIN_STAY_NIGHTS = 60
+# Trips away up to this long don't end a stay.
+MAX_TRIP_NIGHTS = 31
 
 # UK Statutory Residence Test, sufficient ties table (RDR3).
 # (min_days, max_days, ties needed) for leavers (UK resident in >=1 of the 3
@@ -88,6 +92,20 @@ class RuleResult:
             )
         if manual := self.extra.get("manual_days"):
             out.append(f"{n(manual, 'day')} entered by hand. Keep the evidence (bookings, boarding passes).")
+        for m in self.extra.get("moves", []):
+            py = self.extra.get("part_year")
+            arrived = m["direction"] == "arrived"
+            where = f"from {m['from']}" if arrived else f"for {m['to']}"
+            what = (
+                f"{'Arrived' if arrived else 'Left'} on {m['date']} ({where}):"
+                f" {m['days_before']} days counted before, {m['days_after']} from then."
+            )
+            if py:
+                out.append(f"{what} {py['summary']}")
+            else:
+                out.append(
+                    f"{what} How this jurisdiction treats a year with a move isn't recorded here; ask an adviser."
+                )
         if self.deemed_days:
             out.append(f"{n(self.deemed_days, 'day')} added by the UK deeming rule.")
         if self.status == NEEDS_FACTS:
@@ -109,10 +127,14 @@ class Evaluator:
         today: date,
         facts: dict[str, Any] | None = None,
         tracking_start: date | None = None,
+        facts_by_year: dict[int, dict[str, Any]] | None = None,
     ) -> None:
         self.days = days
         self.today = today
         self.facts = facts or {}
+        # Answers that hold for one tax year only, keyed by the year the period starts in.
+        self.facts_by_year = {int(k): v for k, v in (facts_by_year or {}).items()}
+        self._year: int | None = None
         self.tracking_start = tracking_start or (min(days) if days else today)
         self._territory: dict[tuple[str, date], frozenset[str]] = {}
 
@@ -167,7 +189,9 @@ class Evaluator:
     # -- facts --------------------------------------------------------------
 
     def fact(self, rule: Rule, fact_id: str) -> Any:
-        value = self.facts.get(fact_id)
+        value = self.facts_by_year.get(self._year, {}).get(fact_id) if self._year is not None else None
+        if value is None:
+            value = self.facts.get(fact_id)
         if value is None:
             for f in rule.facts:
                 if f.id == fact_id:
@@ -401,6 +425,7 @@ class Evaluator:
         on = on or self.today
         version = rule.version_for(on)
         period = version.period.containing(on)
+        self._year = period.start.year
         result = RuleResult(
             rule_id=rule.id,
             name=rule.name,
@@ -521,6 +546,45 @@ class Evaluator:
             "full_days_outside_untracked": self.untracked(start, as_of),
         }
 
+    def stays(self, start: date, end: date) -> list[tuple[str, date, date]]:
+        """Settled stays: periods of at least MIN_STAY_NIGHTS living in one country, as (country, first, last).
+
+        Trips away of up to MAX_TRIP_NIGHTS (one or several countries, or nights in transit) don't end a stay,
+        so a holiday is not mistaken for a move.
+        """
+        runs: list[list] = []
+        d = start
+        while d <= end:
+            rec = self.days.get(d)
+            c = rec.midnight if rec else None
+            if c is not None and runs and runs[-1][0] == c and runs[-1][2] == d - timedelta(days=1):
+                runs[-1][2] = d
+            elif c is not None:
+                runs.append([c, d, d])
+            d += timedelta(days=1)
+        merged: list[list] = []
+        for run in runs:
+            # Look back past short trips for an earlier run in the same country that this one continues.
+            i = len(merged) - 1
+            while i >= 0 and merged[i][0] != run[0] and (merged[i][2] - merged[i][1]).days + 1 < MIN_STAY_NIGHTS:
+                i -= 1
+            if i >= 0 and merged[i][0] == run[0] and (run[1] - merged[i][2]).days - 1 <= MAX_TRIP_NIGHTS:
+                merged[i][2] = run[2]
+                del merged[i + 1 :]
+            else:
+                merged.append(run)
+        return [(c, a, b) for c, a, b in merged if (b - a).days + 1 >= MIN_STAY_NIGHTS]
+
+    def moves(self, start: date, end: date) -> list[dict[str, Any]]:
+        """Changes of settled country whose new stay begins between start and end."""
+        # Look back a year so a stay that began before the period is seen.
+        stays = self.stays(start - timedelta(days=365), min(end, self.today))
+        out = []
+        for prev, cur in zip(stays, stays[1:], strict=False):
+            if prev[0] != cur[0] and start <= cur[1] <= end:
+                out.append({"date": cur[1].isoformat(), "from": prev[0], "to": cur[0], "left": prev[2].isoformat()})
+        return out
+
     def _transit_midnight(self, d: date) -> bool:
         """The midnight ending day d has passed, there is no country for it, and the person was in a different
         set of countries either side of it: an overnight journey. A silent phone in one country is not transit."""
@@ -531,6 +595,26 @@ class Evaluator:
             rec and nxt and rec.midnight is None and rec.any_part and nxt.any_part and rec.any_part != nxt.any_part
         )
 
+    def _moves(self, result: RuleResult, rule: Rule, period: Period) -> None:
+        """Record moves into or out of this jurisdiction during the period, with days either side."""
+        moves = []
+        for m in self.moves(period.start, period.end):
+            when = date.fromisoformat(m["date"])
+            territory = rule.territory_on(when)
+            arriving, leaving = m["to"] in territory, m["from"] in territory
+            if not (arriving or leaving):
+                continue
+            last = min(period.end, self.today)
+            before = self.count(rule, period.start, when - timedelta(days=1), result.day_definition)
+            after = self.count(rule, when, last, result.day_definition) if when <= last else 0
+            moves.append(
+                {**m, "direction": "arrived" if arriving else "left", "days_before": before, "days_after": after}
+            )
+        if moves:
+            result.extra["moves"] = moves
+            if rule.part_year:
+                result.extra["part_year"] = dict(rule.part_year)
+
     def _finish(self, result: RuleResult, earliest: date, rule: Rule) -> RuleResult:
         period = Period(result.period_start, result.period_end)
         if result.day_definition == "midnight":
@@ -539,8 +623,10 @@ class Evaluator:
         result.extra["manual_days"] = sum(
             1 for d in period.days() if d <= self.today and (rec := self.days.get(d)) and rec.manual
         )
-        if rule.outside:
+        # Full days outside only matter to someone the jurisdiction taxes as a resident (e.g. a US citizen abroad).
+        if rule.outside and result.status in (RESIDENT_BY_STATUS, THRESHOLD_MET):
             result.extra.update(self._full_days_outside(rule, min(result.period_end, self.today)))
+        self._moves(result, rule, period)
         # Missing history can't change a result decided by citizenship or status.
         result.untracked_days = (
             0 if result.status == RESIDENT_BY_STATUS else self.untracked(earliest, result.period_end)

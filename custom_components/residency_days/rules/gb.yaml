@@ -32,3 +32,9 @@ versions:
       - id: srt
         label: Statutory Residence Test
         type: uk_srt
+part_year:
+  treatment: split_year
+  summary: >-
+    The UK can split a resident year into a UK part and an overseas part when you arrive (cases 4 to 8) or leave (cases 1 to 3). It is not automatic: each case has its own conditions, and priority rules decide between them.
+  sources:
+    - https://www.gov.uk/government/publications/rdr3-statutory-residence-test-srt/guidance-note-for-statutory-residence-test-srt-rdr3

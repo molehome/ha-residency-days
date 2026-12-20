@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -13,6 +14,8 @@ from . import geo
 from .const import (
     CONF_CITIZENSHIPS,
     CONF_FACTS,
+    CONF_FACTS_BY_YEAR,
+    CONF_FACTS_YEAR,
     CONF_GAP_HOURS,
     CONF_PERSON,
     CONF_RULES,
@@ -22,6 +25,7 @@ from .const import (
     DEFAULT_GAP_HOURS,
     DEFAULT_SUGGEST_DAYS,
     DOMAIN,
+    FACTS_ALL_YEARS,
 )
 from .engine.facts import derive_facts, suggest_rules
 from .engine.rules import Rule
@@ -136,6 +140,15 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         self._options: dict[str, Any] = {}
+        self._year = FACTS_ALL_YEARS
+
+    def _years(self) -> list[str]:
+        """Tax years with data, newest first, for answering questions about one year only."""
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        data = getattr(coordinator, "data", None)
+        this_year = date.today().year
+        years = set(getattr(data, "years", None) or []) | {this_year - n for n in range(4)}
+        return [str(y) for y in sorted(years, reverse=True)]
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         rules = await _rules(self.hass)
@@ -152,8 +165,10 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
                     CONF_CITIZENSHIPS: list(user_input.get(CONF_CITIZENSHIPS, [])),
                     CONF_TAX_COUNTRIES: list(user_input.get(CONF_TAX_COUNTRIES, [])),
                     CONF_FACTS: dict(opts.get(CONF_FACTS, {})),
+                    CONF_FACTS_BY_YEAR: {k: dict(v) for k, v in opts.get(CONF_FACTS_BY_YEAR, {}).items()},
                     CONF_SOURCE: user_input.get(CONF_SOURCE) or None,
                 }
+                self._year = user_input.get(CONF_FACTS_YEAR, FACTS_ALL_YEARS)
                 if self._facts(rules):
                     return await self.async_step_facts()
                 return self.async_create_entry(data=self._options)
@@ -173,6 +188,13 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
                 vol.Required(CONF_SUGGEST_DAYS, default=opts.get(CONF_SUGGEST_DAYS, DEFAULT_SUGGEST_DAYS)): _number(
                     0, 365, "days"
                 ),
+                vol.Required(CONF_FACTS_YEAR, default=FACTS_ALL_YEARS): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[FACTS_ALL_YEARS, *self._years()],
+                        translation_key="facts_year",
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
@@ -189,8 +211,13 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
     async def async_step_facts(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         rules = await _rules(self.hass)
         facts = self._facts(rules)
-        current = self._options.get(CONF_FACTS, {})
+        general = self._options.get(CONF_FACTS, {})
+        one_year = self._year != FACTS_ALL_YEARS
+        current = self._options[CONF_FACTS_BY_YEAR].get(self._year, {}) if one_year else general
         derived = derive_facts(self._options[CONF_CITIZENSHIPS], self._options[CONF_TAX_COUNTRIES])
+        if one_year:
+            # For one year, the general answers are the starting point.
+            derived = {**derived, **{k: v for k, v in general.items() if v is not None}}
         if user_input is not None:
             stored: dict[str, Any] = {}
             for fact in facts:
@@ -199,11 +226,18 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
                     value = None if raw == UNKNOWN else raw == "yes"
                 else:
                     value = None if raw in (None, "", UNKNOWN) else int(raw)
-                # Keep following citizenship-derived values unless the user changes them.
+                # Keep following citizenship-derived (or, for one year, the general) values unless changed.
                 if value is not None and derived.get(fact.id) == value and current.get(fact.id) is None:
                     continue
                 stored[fact.id] = value
-            self._options[CONF_FACTS] = stored
+            if one_year:
+                kept = {k: v for k, v in stored.items() if v is not None}
+                if kept:
+                    self._options[CONF_FACTS_BY_YEAR][self._year] = kept
+                else:
+                    self._options[CONF_FACTS_BY_YEAR].pop(self._year, None)
+            else:
+                self._options[CONF_FACTS] = stored
             return self.async_create_entry(data=self._options)
 
         fields: dict[Any, Any] = {}
@@ -229,4 +263,10 @@ class ResidencyDaysOptionsFlow(OptionsFlow):
                 fields[key] = selector.NumberSelector(
                     selector.NumberSelectorConfig(min=0, max=10, step=1, mode=selector.NumberSelectorMode.BOX)
                 )
-        return self.async_show_form(step_id="facts", data_schema=vol.Schema(fields))
+        return self.async_show_form(
+            step_id="facts",
+            data_schema=vol.Schema(fields),
+            description_placeholders={
+                "year": "all tax years" if not one_year else f"the tax year starting in {self._year}"
+            },
+        )

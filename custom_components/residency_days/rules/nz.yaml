@@ -24,3 +24,9 @@ versions:
         type: rolling
         window_days: 365
         more_than: 183
+part_year:
+  treatment: part_year
+  summary: >-
+    Under the 183-day test, New Zealand residence starts from the first day of presence, not the 184th. It ends after more than 325 days' absence in any 12 months.
+  sources:
+    - https://taxsummaries.pwc.com/new-zealand/individual/residence

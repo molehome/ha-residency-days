@@ -43,18 +43,20 @@
           "rules": "Jurisdictions to count",
           "source": "Location source (optional)",
           "gap_hours": "Gap alert after",
-          "suggest_days": "Suggest a jurisdiction after"
+          "suggest_days": "Suggest a jurisdiction after",
+          "facts_year": "Answer the next questions for"
         },
         "data_description": {
           "citizenships": "All your nationalities. Used for citizenship-based taxation (e.g. US citizens) and to work out facts such as whether the Schengen 90/180 limit applies to you.",
           "tax_countries": "Their rules are switched on by default.",
           "gap_hours": "Raise a problem when no location has been recorded for this many hours.",
-          "suggest_days": "Offer a country's rule once this many days there are counted this year. 0 turns suggestions off."
+          "suggest_days": "Offer a country's rule once this many days there are counted this year. 0 turns suggestions off.",
+          "facts_year": "Answers can differ by year, for example in the year you moved. Pick a tax year (by the year it starts in) to answer for that year only; other years keep the general answers."
         }
       },
       "facts": {
         "title": "About you",
-        "description": "Some rules depend on facts a location can't tell. Answers already implied by your citizenships are filled in. Leave as unknown if unsure; results will say what is missing.",
+        "description": "These answers are for {year}. Some rules depend on facts a location can't tell. Answers already implied by your citizenships (or, for one year, your general answers) are filled in. Leave as unknown if unsure; results will say what is missing.",
         "data": {
           "ae_90_day_conditions": "Are you a UAE/GCC national or UAE residence-permit holder with a permanent place of residence or employment in the UAE?",
           "ch_gainful_activity": "Do you work (or intend to work) in Switzerland during the stay?",
@@ -80,6 +82,11 @@
         "unknown": "Unknown",
         "yes": "Yes",
         "no": "No"
+      }
+    },
+    "facts_year": {
+      "options": {
+        "all": "All years"
       }
     },
     "exclusion_reason": {

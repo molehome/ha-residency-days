@@ -24,3 +24,10 @@ versions:
     type: calendar_year
   reference_days: 183
   tests: []
+part_year:
+  treatment: part_year
+  summary: >-
+    In the year you arrive or leave, France taxes you as a resident from your arrival (or until your departure) and as a non-resident for the rest of the calendar year.
+  sources:
+    - https://www.impots.gouv.fr/international-particulier/how-your-income-tax-calculated
+    - https://www.impots.gouv.fr/international-en/questions/i-am-moving-or-returning-france-what-income-should-i-declare

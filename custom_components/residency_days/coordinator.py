@@ -23,6 +23,7 @@ from .const import (
     CHANGE_CHECK_SECONDS,
     CONF_CITIZENSHIPS,
     CONF_FACTS,
+    CONF_FACTS_BY_YEAR,
     CONF_GAP_HOURS,
     CONF_PERSON,
     CONF_RULES,
@@ -203,6 +204,10 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         return merge_facts(derived, dict(self.config_entry.options.get(CONF_FACTS, {})))
 
     @property
+    def facts_by_year(self) -> dict[int, dict[str, Any]]:
+        return {int(y): dict(v) for y, v in self.config_entry.options.get(CONF_FACTS_BY_YEAR, {}).items()}
+
+    @property
     def gap_hours(self) -> float:
         return float(self.config_entry.options.get(CONF_GAP_HOURS, DEFAULT_GAP_HOURS))
 
@@ -287,7 +292,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
 
     def _evaluate_blocking(self, now: datetime) -> PersonData:
         days, today, tracking_start, last, source = self.build(now)
-        evaluator = Evaluator(days, today, self.facts, tracking_start)
+        evaluator = Evaluator(days, today, self.facts, tracking_start, self.facts_by_year)
         results = {rule.id: evaluator.evaluate(rule) for rule in self.rules}
         picked = self._pick_blocking(days, today, tracking_start, evaluator)
         country_since = None

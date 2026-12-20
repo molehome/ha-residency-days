@@ -68,18 +68,23 @@ def main() -> None:
                         "source": "Location source (optional)",
                         "gap_hours": "Gap alert after",
                         "suggest_days": "Suggest a jurisdiction after",
+                        "facts_year": "Answer the next questions for",
                     },
                     "data_description": {
                         **WHO_HELP,
                         "gap_hours": "Raise a problem when no location has been recorded for this many hours.",
                         "suggest_days": "Offer a country's rule once this many days there are counted this "
                         "year. 0 turns suggestions off.",
+                        "facts_year": "Answers can differ by year, for example in the year you moved. Pick a "
+                        "tax year (by the year it starts in) to answer for that year only; other years keep the "
+                        "general answers.",
                     },
                 },
                 "facts": {
                     "title": "About you",
-                    "description": "Some rules depend on facts a location can't tell. Answers already implied by "
-                    "your citizenships are filled in. Leave as unknown if unsure; results will say what is missing.",
+                    "description": "These answers are for {year}. Some rules depend on facts a location can't "
+                    "tell. Answers already implied by your citizenships (or, for one year, your general answers) are "
+                    "filled in. Leave as unknown if unsure; results will say what is missing.",
                     "data": facts,
                 },
             },
@@ -87,6 +92,7 @@ def main() -> None:
         },
         "selector": {
             "tri_state": {"options": {"unknown": "Unknown", "yes": "Yes", "no": "No"}},
+            "facts_year": {"options": {"all": "All years"}},
             "exclusion_reason": {
                 "options": {
                     "transit": "Transit",

@@ -202,7 +202,7 @@ def _register_services(hass: HomeAssistant) -> None:
 
         def _run() -> list[dict[str, Any]]:
             days, today, tracking_start, _, _ = coord.build(dt_util.utcnow())
-            ev = Evaluator(days, today, coord.facts, tracking_start)
+            ev = Evaluator(days, today, coord.facts, tracking_start, coord.facts_by_year)
             out = []
             for rid in wanted:
                 rule = coord.all_rules[rid]

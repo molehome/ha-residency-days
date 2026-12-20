@@ -56,6 +56,16 @@ def main() -> None:
             out += ["Facts you can set in the options:", ""]
             out += [f"- `{f.id}`: {f.label}" for f in r.facts]
             out.append("")
+        if r.part_year:
+            out += (
+                [
+                    f"**Moving in or out during the year** ({r.part_year['treatment'].replace('_', ' ')}): "
+                    + r.part_year["summary"],
+                    "",
+                ]
+                + [f"- <{u}>" for u in r.part_year["sources"]]
+                + [""]
+            )
         if r.notes:
             out += ["Notes:", ""] + [f"- {n}" for n in r.notes] + [""]
         out += ["Sources:", ""] + [f"- <{s}>" for s in r.sources] + [""]
@@ -119,7 +129,8 @@ def build_sources(rules) -> str:
         "|---|---|---|---|",
     ]
     for r in sorted(rules.values(), key=lambda r: r.name):
-        links = "<br>".join(f"[{_host(u)}]({u})" for u in r.sources)
+        urls = list(r.sources) + [u for u in (r.part_year or {}).get("sources", []) if u not in r.sources]
+        links = "<br>".join(f"[{_host(u)}]({u})" for u in urls)
         out.append(f"| {r.name} (`{r.id}`) | {r.verification} | {r.last_reviewed} | {links} |")
     out += [
         "",

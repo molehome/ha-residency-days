@@ -8,9 +8,9 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import ResidencyConfigEntry
-from .const import CONF_CITIZENSHIPS, CONF_FACTS, CONF_TAX_COUNTRIES
+from .const import CONF_CITIZENSHIPS, CONF_FACTS, CONF_FACTS_BY_YEAR, CONF_TAX_COUNTRIES
 
-TO_REDACT = {CONF_CITIZENSHIPS, CONF_TAX_COUNTRIES, CONF_FACTS}
+TO_REDACT = {CONF_CITIZENSHIPS, CONF_TAX_COUNTRIES, CONF_FACTS, CONF_FACTS_BY_YEAR}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ResidencyConfigEntry) -> dict[str, Any]:

@@ -124,7 +124,7 @@ A manual whole day sets the day's countries, midnight country and full-day count
 
 ### Full days outside a territory
 
-A rule can declare `full_days_outside` (window, threshold, label, source). The US rule uses it for the foreign earned income exclusion's physical presence test: complete days in the last 365 with no time in the US. A day with a gap in the record is not complete, which matches the IRS position that time over international waters does not count.
+A rule can declare `full_days_outside` (window, threshold, label, source). The US rule uses it for the foreign earned income exclusion's physical presence test: complete days in the last 365 with no time in the US. It is only reported when the person is a US resident (by status or by days), since the exclusion is for US taxpayers. A day with a gap in the record is not complete, which matches the IRS position that time over international waters does not count.
 
 ### Points to check
 
@@ -133,3 +133,11 @@ Every result carries `points_to_check` (in `get_report`): days before tracking w
 ### Look-back picker
 
 Two select entities per person choose a jurisdiction (tax-period rules only; rolling stay limits have no year) and a tax year, identified by the calendar year it starts in (UK 2025 = 2025/26). Options run from the year tracking began, or the earliest manual day, to the current period. The `look_back_days` sensor evaluates that rule for that period with the same engine, and carries days per country for the period. Changing a picker recomputes without taking a new location sample. The choice is restored after a restart; it is shared by everyone who sees the dashboard, like any Home Assistant entity.
+
+### Moves and part-year treatment
+
+`Evaluator.stays` finds settled stays: runs of midnights in one country, where a run continues across trips away of up to `MAX_TRIP_NIGHTS` (31) and must total `MIN_STAY_NIGHTS` (60). `moves` lists each change of settled country whose new stay begins in the period, looking back a year so a stay that started earlier is seen. For a rule, moves into or out of its territory are kept with the days counted before and after the move date, and the rule's `part_year` block (treatment, summary, sources) is attached. Points to check say what happened and how the country treats it, or that the treatment isn't recorded.
+
+### Answers by tax year
+
+Options hold general answers (`facts`) and per-year overrides (`facts_by_year`, keyed by the calendar year a tax period starts in). The evaluator looks up a fact in the override for the period being evaluated first, then the general answer, then the rule's default. The options flow asks which year the answers are for; per-year storage keeps only answers that differ from the general ones.
