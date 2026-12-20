@@ -521,21 +521,30 @@ class Evaluator:
             "full_days_outside_untracked": self.untracked(start, as_of),
         }
 
+    def _transit_midnight(self, d: date) -> bool:
+        """The midnight ending day d has passed, there is no country for it, and the person was in a different
+        set of countries either side of it: an overnight journey. A silent phone in one country is not transit."""
+        if d >= self.today:
+            return False
+        rec, nxt = self.days.get(d), self.days.get(d + timedelta(days=1))
+        return bool(
+            rec and nxt and rec.midnight is None and rec.any_part and nxt.any_part and rec.any_part != nxt.any_part
+        )
+
     def _finish(self, result: RuleResult, earliest: date, rule: Rule) -> RuleResult:
         period = Period(result.period_start, result.period_end)
         if result.day_definition == "midnight":
             # Days with a known location but no country at midnight: an overnight journey (transit).
-            result.extra["transit_midnights"] = sum(
-                1
-                for d in period.days()
-                if d <= self.today and (rec := self.days.get(d)) and rec.any_part and rec.midnight is None
-            )
+            result.extra["transit_midnights"] = sum(1 for d in period.days() if self._transit_midnight(d))
         result.extra["manual_days"] = sum(
             1 for d in period.days() if d <= self.today and (rec := self.days.get(d)) and rec.manual
         )
         if rule.outside:
             result.extra.update(self._full_days_outside(rule, min(result.period_end, self.today)))
-        result.untracked_days = self.untracked(earliest, result.period_end)
+        # Missing history can't change a result decided by citizenship or status.
+        result.untracked_days = (
+            0 if result.status == RESIDENT_BY_STATUS else self.untracked(earliest, result.period_end)
+        )
         # Only flag missing history when it is enough to change the outcome.
         gap = result.days_to_threshold
         if result.status == BELOW_THRESHOLD and result.untracked_days and (gap is None or result.untracked_days >= gap):

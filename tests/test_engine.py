@@ -484,11 +484,21 @@ def test_us_citizen_full_days_outside(rules) -> None:
     assert res.extra["full_days_outside"] == 365 - 10 - 1 - 1
     assert res.extra["full_days_outside_needed"] == 330
     assert res.extra["full_days_outside_untracked"] == 0
+    assert res.untracked_days == 0  # history can't change a result decided by citizenship
+
+
+def test_today_is_never_a_transit_midnight(rules) -> None:
+    days = stay({}, "GB", date(2026, 12, 20), 1, midnight=False)
+    res = Evaluator(days, date(2026, 12, 20), {}).evaluate(rules["gb"])
+    assert res.extra["transit_midnights"] == 0
 
 
 def test_transit_midnights_and_points_to_check(rules) -> None:
     days = stay({}, "GB", date(2026, 4, 6), 100)
-    days[date(2026, 5, 1)].midnight = None  # overnight flight out
+    days[date(2026, 5, 1)].midnight = None  # overnight flight out to France
+    days[date(2026, 5, 2)].any_part = {"FR"}
+    days[date(2026, 5, 2)].midnight = "FR"
+    days[date(2026, 6, 1)].midnight = None  # a silent night at home is not transit
     res = Evaluator(days, date(2026, 7, 14), {"uk_resident_prior_3_years": True, "uk_ties": 1}).evaluate(rules["gb"])
     assert res.extra["transit_midnights"] == 1
     points = res.as_dict()["points_to_check"]
