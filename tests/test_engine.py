@@ -118,6 +118,30 @@ def test_gap_beyond_max_is_unknown() -> None:
     assert date(2025, 1, 4) not in days
 
 
+def test_manual_travel_day_keeps_both_countries() -> None:
+    d = date(2025, 1, 15)
+    now = datetime(2025, 6, 1, tzinfo=UTC)
+    # Part-day entry listed first must survive the whole-day entry.
+    manual = [ManualDay(d, "GB", whole_day=False), ManualDay(d, "US")]
+    rec = build_days([], now, manual=manual)[d]
+    assert rec.midnight == "US"
+    assert rec.any_part == {"GB", "US"}
+
+
+def test_manual_whole_day_latest_wins(tmp_path) -> None:
+    from custom_components.residency_days.store import Store
+
+    store = Store(tmp_path / "t.db")
+    days = [date(2025, 1, 15), date(2025, 1, 16)]
+    store.set_manual_days("person.a", days, "GB", True, "backfill")
+    store.set_manual_days("person.a", days, "FR", True, "trip")  # FR sorts before GB: order must not matter
+    store.set_manual_days("person.a", days[:1], "GB", False, "left in the morning")
+    built = build_days([], datetime(2025, 6, 1, tzinfo=UTC), manual=store.manual_days("person.a"))
+    assert built[days[0]].midnight == "FR" and built[days[0]].any_part == {"FR", "GB"}
+    assert built[days[1]].midnight == "FR" and built[days[1]].any_part == {"FR"}
+    store.close()
+
+
 def test_manual_and_exclusion(rules) -> None:
     days = build_days(
         [],

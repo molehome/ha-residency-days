@@ -116,6 +116,12 @@ class Store:
     def set_manual_days(self, person: str, days: list[date], country: str, whole_day: bool, note: str | None) -> None:
         with self._lock:
             db = self._db()
+            if whole_day:
+                # A whole day can only be in one country: the latest entry replaces earlier whole-day entries.
+                db.executemany(
+                    "DELETE FROM manual_days WHERE person = ? AND day = ? AND whole_day = 1 AND country != ?",
+                    [(person, d.isoformat(), country) for d in days],
+                )
             db.executemany(
                 "INSERT OR REPLACE INTO manual_days(person, day, country, whole_day, note) VALUES (?, ?, ?, ?, ?)",
                 [(person, d.isoformat(), country, int(whole_day), note) for d in days],

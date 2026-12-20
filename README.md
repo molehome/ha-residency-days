@@ -73,7 +73,7 @@ The next step suggests jurisdictions from those answers, and you can add or remo
 
 Under **Configure** you can change all of this, the gap-alert threshold, and answer the facts some rules need (for example your UK ties). Answers implied by citizenship are pre-filled.
 
-**Fill in your history.** Many tests look back further than the day you install: the UK tax year starts on 6 April, Ireland's second test and the US test look back one and two years, and Schengen looks back 180 days. Until those days are filled in, a test that isn't met shows `incomplete_history` with an `untracked_days` count, rather than a reassuring "below threshold". Add earlier stays with the **Add manual days** action, one call per stay (for example, `GB` from 2025-01-01 to 2025-12-31, then your trips). The status only changes to `incomplete_history` when the missing days could change the result.
+**Fill in your history.** Many tests look back further than the day you install: the UK tax year starts on 6 April, Ireland's second test and the US test look back one and two years, and Schengen looks back 180 days. Until those days are filled in, a test that isn't met shows `incomplete_history` with an `untracked_days` count, rather than a reassuring "below threshold". Add earlier stays with the **Add manual days** action: your home country for the whole period first, then each trip on top. [docs/adding-days.md](docs/adding-days.md) has a worked example, including travel days and overnight flights. The status only changes to `incomplete_history` when the missing days could change the result.
 
 The location is sampled every hour and whenever the source changes country. Each sample is assumed to hold until the next one, for up to 36 hours; after that the time is unknown and shows up as `incomplete_days`.
 
@@ -126,6 +126,7 @@ Full details: [docs/privacy.md](docs/privacy.md).
 
 | Document | What it covers |
 |---|---|
+| [docs/adding-days.md](docs/adding-days.md) | How to fill in your history and correct days, with examples |
 | [docs/design.md](docs/design.md) | How it works: components, sampling, day definitions, rules, map data |
 | [docs/decisions.md](docs/decisions.md) | Why it works that way: the decision log |
 | [docs/privacy.md](docs/privacy.md) | What location data is stored, where, who can access it, and how to delete it |

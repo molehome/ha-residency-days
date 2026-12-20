@@ -114,3 +114,7 @@ Per person: current country, countries this year, one days sensor per tax rule, 
 ### Countdowns and missing history
 
 `days_to_threshold` is shown only while a test is still open: it is cleared once the test is met. For the UK it counts down to the 183-day automatic test while the ties test is undecided or not met. `untracked_days` counts days in the periods a rule looks at (including look-back years and the Schengen window) that fall before tracking began and have no manual entry.
+
+### Manual days
+
+A manual whole day sets the day's countries, midnight country and full-day country, and marks the day complete. The latest whole-day entry for a date replaces earlier whole-day entries for other countries (the store deletes them), so the result never depends on row order. Part-day entries only add a country, and are applied after whole days so a travel day keeps both countries. `remove_manual_days` removes every manual entry on the dates given.

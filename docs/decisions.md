@@ -83,3 +83,6 @@ Codes are stable and language-independent, so automations such as "country is no
 
 **D23. Don't report "below threshold" when the history is missing** (2026-12-20) - accepted.
 Someone who installs in December would otherwise see a reassuring "below threshold" for a UK tax year that began in April, or a US look-back covering years never recorded. Such results now show `incomplete_history` with an `untracked_days` count, but only when the missing days could change the result. Countdowns are cleared once a test is met, so the UK no longer shows "4 to go" for someone already resident under the ties test.
+
+**D24. The latest whole-day manual entry wins** (2026-12-20) - accepted, fixes a bug found before release.
+Previously, two whole-day entries for the same date in different countries were both kept, and which one counted depended on database order (in practice, alphabetical by country). Now a new whole-day entry replaces earlier ones, and part days are applied after whole days. This makes "home country first, then trips on top" work as documented in `docs/adding-days.md`.

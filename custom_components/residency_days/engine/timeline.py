@@ -182,7 +182,8 @@ def build_days(
         for d in covered_dates(start, end, tz):
             rec(d).complete = True
 
-    for m in manual or []:
+    # Whole days first, so a part-day entry (e.g. the other country on a travel day) is never wiped out.
+    for m in sorted(manual or [], key=lambda m: not m.whole_day):
         r = rec(m.day)
         r.manual = True
         r.any_part.add(m.country)
