@@ -31,6 +31,12 @@ Do this only after the v0.1.0 GitHub release is published and its checks have pa
 - [x] It has a description, issues enabled and topics
 - [x] It has an OSI-approved licence (MIT)
 
+## About this integration
+
+Residency Days counts the days a person spends in each country from their Home Assistant `person` entity and checks them against 97 countries' tax-residency day rules and the Schengen 90/180 limit. Everything runs locally; only country codes are stored, never coordinates.
+
+How it was built: written with an AI assistant (Claude) and reviewed, tested and run on my own Home Assistant by me. It has 69 automated tests (engine and Home Assistant integration), CI with hassfest, the HACS action, ruff and CodeQL, and every country rule cites its sources (see `docs/sources.md`).
+
 ## Link to current release
 
 https://github.com/molehome/ha-residency-days/releases/tag/v0.1.0

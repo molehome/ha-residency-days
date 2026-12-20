@@ -8,7 +8,7 @@ It runs entirely inside Home Assistant. Location is looked up offline from bundl
 
 ![Example Residency Days dashboard showing current country, days by country and residency test results](https://raw.githubusercontent.com/molehome/ha-residency-days/main/docs/images/dashboard.png)
 
-*The example dashboard from [`docs/dashboard.yaml`](docs/dashboard.yaml), with demo data for a made-up person: a UK citizen living in London with three years of history and three UK ties. At 179 days they are already UK resident under the sufficient ties test, well before the 183-day automatic test.*
+*The example dashboard from [`docs/dashboard.yaml`](docs/dashboard.yaml), with demo data for a made-up person who moved from the US to the UK in August 2025. The current UK tax year is clear at 235 days; **Look back** shows the 2025/26 year of the move, with the arrival date, days before and after, and the UK's split-year note.*
 
 ## What you get
 
@@ -24,7 +24,7 @@ For each tracked person:
 | `sensor.<person>_residency_look_back_days` | Days and test results for the picked jurisdiction and year, with days per country for that period |
 | `binary_sensor.<person>_residency_location_data_gap` | On when no location has been recorded for too long (also raises a Repairs issue) |
 
-Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `transit_midnights` (midnight rules), `full_days_outside` (US), `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
+Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `transit_midnights` (midnight rules), `full_days_outside` (US), `moves` and `part_year` (when you arrived or left), `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
 
 ## Jurisdictions
 
@@ -81,9 +81,18 @@ The location is sampled every hour and whenever the source changes country. A re
 
 If the phone stops reporting (no data roaming abroad is the usual cause), it keeps showing the last country it knew. Residency Days notices: once nothing from the phone, its tracker or any other sensor on the same device (such as the battery level) has been heard for 12 hours (24 at home), it stops recording, and the **Location data gap** sensor turns on so you can fix it while you're still travelling.
 
+## Moving country
+
+Residency Days is built for people who move, including more than once in a year.
+
+- **Moves are spotted automatically.** In every tax year it finds settled stays (60 nights or more in one country; trips away of up to a month don't break a stay) and lists each move between them with its date. A result for a country you arrived in or left shows the move, the days counted before and after it, and a line under points to check.
+- **Countries treat a move differently, and each rule says how.** Nine rules record it, with sources: split year (UK, Ireland), part year (Canada, Australia, New Zealand, Germany, France), dual status (United States) and whole year, where the year isn't split (Spain). For other countries the result says the treatment isn't recorded and to ask an adviser.
+- **Answers can differ by year.** Under **Configure**, pick a tax year before answering the questions, for example "UK resident in any of the previous three years?" for the year you arrived. Other years keep your general answers.
+- It flags and counts; it doesn't decide the split. Split-year and part-year rules turn on homes, work and intentions that a location can't show.
+
 ## Example dashboard
 
-[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status in plain words (with a countdown only while a test is still open) and the Schengen allowance, plus a warning when days from before tracking began are missing, and a **Look back** section with year and jurisdiction pickers for any earlier tax year. Replace `alex` with your person.
+[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status in plain words (with a countdown only while a test is still open) and the Schengen allowance, plus a warning when days from before tracking began are missing, and a **Look back** section with year and jurisdiction pickers for any earlier tax year, showing moves in that year and how the country treats them. Replace `alex` with your person.
 
 ## Actions
 

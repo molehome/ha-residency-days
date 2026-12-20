@@ -150,6 +150,11 @@ Sources:
 
 183-day test - 183 days or more in the income year (1 July to 30 June), unless your usual place of abode is outside Australia.
 
+**Moving in or out during the year** (part year): If you become or stop being an Australian resident during the income year, resident rates apply with a part-year tax-free threshold, reduced for the months you were not resident.
+
+- <https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/tax-free-threshold-for-newcomers-to-australia>
+- <https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/living-overseas-and-becoming-a-foreign-tax-resident>
+
 Notes:
 
 - All days physically present count, including the days of arrival and departure.
@@ -274,6 +279,10 @@ Sources:
 ### Canada (`ca`)
 
 Sojourner rule - staying 183 days or more in a calendar year makes you a deemed resident for the whole year.
+
+**Moving in or out during the year** (part year): You become a Canadian resident when you have enough residential ties, usually the first day you live in Canada. Income earned outside Canada before then is not taxed in Canada, though it is reported.
+
+- <https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/newcomers-canada-immigrants.html>
 
 Notes:
 
@@ -471,6 +480,11 @@ Sources:
 
 No day test. Domiciled in France if your home or main place of abode is there, your main professional activity is there, or your centre of economic interests is there (CGI article 4 B).
 
+**Moving in or out during the year** (part year): In the year you arrive or leave, France taxes you as a resident from your arrival (or until your departure) and as a non-resident for the rest of the calendar year.
+
+- <https://www.impots.gouv.fr/international-particulier/how-your-income-tax-calculated>
+- <https://www.impots.gouv.fr/international-en/questions/i-am-moving-or-returning-france-what-income-should-i-declare>
+
 Notes:
 
 - The days shown are for your records. The law has no day count; 183 is shown only as a reference point and is not a legal threshold.
@@ -497,6 +511,10 @@ Sources:
 ### Germany (`de`)
 
 Habitual abode - a continuous stay of more than six months (it can span the year-end); short interruptions do not break it.
+
+**Moving in or out during the year** (part year): Unlimited German tax liability covers only the part of the year you lived in Germany. Foreign income from the rest of the year is not taxed but raises the rate on German income (progression clause).
+
+- <https://www.expat.hsbc.com/expat-explorer/expat-guides/germany/tax-in-germany/>
 
 Notes:
 
@@ -631,6 +649,11 @@ Sources:
 ### Ireland (`ie`)
 
 Resident with 183 days in the tax year, or 280 days over this year and last (years with 30 days or fewer are ignored).
+
+**Moving in or out during the year** (split year): Ireland's split-year treatment covers employment income only. In the year you arrive (not resident the year before, resident the year after) or leave (not resident the year after), employment income for the part of the year abroad is not taxed in Ireland. It is claimed, not automatic.
+
+- <https://www.revenue.ie/en/life-events-and-personal-circumstances/moving-to-or-from-ireland/moving-or-returning-to-ireland/split-year-treatment-in-your-year-of-arrival.aspx>
+- <https://www.revenue.ie/en/life-events-and-personal-circumstances/moving-to-or-from-ireland/leaving-ireland/split-year-treatment-in-your-year-of-departure.aspx>
 
 Notes:
 
@@ -947,6 +970,10 @@ Sources:
 
 More than 183 days in any 12-month period (part days count as whole days).
 
+**Moving in or out during the year** (part year): Under the 183-day test, New Zealand residence starts from the first day of presence, not the 184th. It ends after more than 325 days' absence in any 12 months.
+
+- <https://taxsummaries.pwc.com/new-zealand/individual/residence>
+
 Notes:
 
 - Parts of days, such as the day you arrive and leave, count as whole days.
@@ -1250,6 +1277,10 @@ Sources:
 
 More than 183 days in Spain in the calendar year.
 
+**Moving in or out during the year** (whole year): Spain does not split the year: you are resident or non-resident for the whole calendar year, whenever you arrived or left.
+
+- <https://taxsummaries.pwc.com/spain/individual/residence>
+
 Notes:
 
 - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
@@ -1433,6 +1464,10 @@ Facts you can set in the options:
 - `uk_resident_prior_3_years`: Were you UK resident in any of the previous three tax years?
 - `uk_ties`: How many UK ties do you have this tax year (family, accommodation, work, 90-day, country)? 0 to 5
 
+**Moving in or out during the year** (split year): The UK can split a resident year into a UK part and an overseas part when you arrive (cases 4 to 8) or leave (cases 1 to 3). It is not automatic: each case has its own conditions, and priority rules decide between them.
+
+- <https://www.gov.uk/government/publications/rdr3-statutory-residence-test-srt/guidance-note-for-statutory-residence-test-srt-rdr3>
+
 Notes:
 
 - The tax year runs from 6 April to 5 April.
@@ -1452,6 +1487,10 @@ Substantial presence test - at least 31 days this year and 183 weighted days ove
 Facts you can set in the options:
 
 - `us_green_card`: Do you hold a US green card (lawful permanent resident)?
+
+**Moving in or out during the year** (dual status): A year in which you become or stop being a US resident is a dual-status year, filed on a dual-status return (IRS Publication 519). It does not apply to US citizens or green card holders, who are residents throughout.
+
+- <https://www.irs.gov/individuals/international-taxpayers/dual-status-aliens>
 
 Notes:
 

@@ -28,3 +28,9 @@ versions:
     label: More than 183 days in the calendar year
     type: threshold
     more_than: 183
+part_year:
+  treatment: whole_year
+  summary: >-
+    Spain does not split the year: you are resident or non-resident for the whole calendar year, whenever you arrived or left.
+  sources:
+    - https://taxsummaries.pwc.com/spain/individual/residence

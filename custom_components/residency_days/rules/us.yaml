@@ -39,3 +39,9 @@ versions:
         weights: [1, "1/3", "1/6"]
         at_least: 183
         current_at_least: 31
+part_year:
+  treatment: dual_status
+  summary: >-
+    A year in which you become or stop being a US resident is a dual-status year, filed on a dual-status return (IRS Publication 519). It does not apply to US citizens or green card holders, who are residents throughout.
+  sources:
+    - https://www.irs.gov/individuals/international-taxpayers/dual-status-aliens

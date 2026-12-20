@@ -33,3 +33,10 @@ versions:
     day_definition: any_part
     period: {type: calendar_year}
     tests: *ie_tests
+part_year:
+  treatment: split_year
+  summary: >-
+    Ireland's split-year treatment covers employment income only. In the year you arrive (not resident the year before, resident the year after) or leave (not resident the year after), employment income for the part of the year abroad is not taxed in Ireland. It is claimed, not automatic.
+  sources:
+    - https://www.revenue.ie/en/life-events-and-personal-circumstances/moving-to-or-from-ireland/moving-or-returning-to-ireland/split-year-treatment-in-your-year-of-arrival.aspx
+    - https://www.revenue.ie/en/life-events-and-personal-circumstances/moving-to-or-from-ireland/leaving-ireland/split-year-treatment-in-your-year-of-departure.aspx

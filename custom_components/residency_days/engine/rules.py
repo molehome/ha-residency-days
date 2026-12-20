@@ -13,6 +13,7 @@ import yaml
 from .periods import PeriodSpec
 
 DAY_DEFINITIONS = {"any_part", "midnight", "full_day", "fraction"}
+PART_YEAR_TREATMENTS = {"split_year", "part_year", "dual_status", "whole_year"}
 TEST_TYPES = {"threshold", "lookback", "rolling", "continuous", "uk_srt", "stay_limit"}
 KINDS = {"tax", "stay_limit"}
 CONFIDENCE = {"day_test", "indicative"}
@@ -69,6 +70,8 @@ class Rule:
     resident_if: tuple[str, ...] = ()
     # Optional extra count of full days outside the territory in a rolling window (e.g. the US FEIE test).
     outside: dict | None = None
+    # How a year with a move in or out is treated: split_year, part_year, dual_status or whole_year.
+    part_year: dict | None = None
 
     def territory_on(self, d: date) -> frozenset[str]:
         return frozenset(m.country for m in self.territory if m.active(d))
@@ -181,6 +184,18 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
         ):
             raise RuleError(f"{source}: full_days_outside needs window_days, at_least, label and an https source")
 
+    part_year = raw.get("part_year")
+    if part_year is not None:
+        if not (
+            isinstance(part_year, dict)
+            and part_year.get("treatment") in PART_YEAR_TREATMENTS
+            and isinstance(part_year.get("summary"), str)
+            and part_year.get("sources")
+            and all(str(u).startswith("https://") for u in part_year["sources"])
+        ):
+            raise RuleError(f"{source}: part_year needs a treatment, a summary and https sources")
+        part_year = {**part_year, "summary": " ".join(part_year["summary"].split())}
+
     territory = []
     for t in raw.get("territory", []):
         if isinstance(t, str):
@@ -236,6 +251,7 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
         verification=raw["verification"],
         resident_if=resident_if,
         outside=outside,
+        part_year=part_year,
     )
 
 

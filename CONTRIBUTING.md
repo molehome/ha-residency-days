@@ -13,6 +13,7 @@ Every rule needs:
 - `confidence`: `day_test` for a mechanical day count, `indicative` where the law has no fixed test or leaves terms undefined.
 - `verification`: `official` if you checked the tax authority's own guidance or the law; `secondary` for a reputable adviser summary.
 - `last_reviewed`: the date you checked it. Bump it whenever you re-check a rule, even if nothing changed.
+- Optional `part_year`: how the country treats a year in which someone arrives or leaves. `treatment` is `split_year`, `part_year`, `dual_status` or `whole_year`, with a one-paragraph `summary` and its own https `sources`.
 - Optional `resident_if`: `citizen:XX` entries or fact ids that make someone resident regardless of days (e.g. US citizenship).
 
 Test types: `threshold`, `lookback` (weighted years; options `current_at_least`, `count_period_if_at_least`, `previous_each_more_than`, `any_period_at_least`), `rolling` (any N-day window; `anchor: end` when the window must end in the tax year), `continuous` (stay with allowed short absences), `uk_srt`, `stay_limit`.

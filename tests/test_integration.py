@@ -354,6 +354,7 @@ async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
     by_country = Template(markdowns[0], hass).async_render(parse_result=False)
     assert "| Ireland | 1 |" in by_country
     tests = Template(markdowns[1], hass).async_render(parse_result=False)
+    assert tests.count("**Ireland**") == 1  # the look-back sensor isn't listed twice
     assert "**Ireland**: 1 day in" in tests
     assert "below the test so far, but some days are missing (182 more days to reach 183)" in tests
     assert "from before tracking began are missing" in tests
@@ -566,3 +567,33 @@ async def test_look_back_pickers(hass: HomeAssistant) -> None:
     assert state.attributes["country_days"] == {"IE": int(state.state)}
     # The current-period sensors are unchanged by the picker.
     assert hass.states.get(sel_year).state == str(last_year)
+
+
+async def test_answers_for_one_tax_year(hass: HomeAssistant) -> None:
+    """Questions can be answered for one tax year, for example the year someone moved."""
+    entry = await _setup(hass, LONDON, ["gb"])
+    year = str(date.today().year - 1)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_RULES: ["gb"], CONF_GAP_HOURS: 26, "suggest_days": 30, "facts_year": "all"},
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"uk_resident_prior_3_years": "yes", "uk_ties": 2}
+    )
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_RULES: ["gb"], CONF_GAP_HOURS: 26, "suggest_days": 30, "facts_year": year},
+    )
+    assert result["step_id"] == "facts"
+    assert result["description_placeholders"]["year"] == f"the tax year starting in {year}"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"uk_resident_prior_3_years": "no", "uk_ties": 2}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    # The general answers stay; the year keeps only what differs.
+    assert entry.options[CONF_FACTS] == {"uk_resident_prior_3_years": True, "uk_ties": 2}
+    assert entry.options["facts_by_year"] == {year: {"uk_resident_prior_3_years": False}}

@@ -30,3 +30,9 @@ versions:
     type: continuous
     more_than: 183
     max_absence_days: 14
+part_year:
+  treatment: part_year
+  summary: >-
+    Unlimited German tax liability covers only the part of the year you lived in Germany. Foreign income from the rest of the year is not taxed but raises the rate on German income (progression clause).
+  sources:
+    - https://www.expat.hsbc.com/expat-explorer/expat-guides/germany/tax-in-germany/

@@ -102,3 +102,6 @@ Not carried over, because they are specific to that tracker: bookings and TripIt
 
 **D26. Look back by year and jurisdiction with select entities** (2026-12-20) - accepted.
 The sensors show the current tax period; people also need earlier years (last year's return, the US look-back years). Pickers are select entities rather than dashboard-only helpers, so they work on any dashboard with no extra setup and are covered by the integration's tests. One look-back sensor follows the pickers, instead of a sensor per year and jurisdiction, to keep the entity count small.
+
+**D27. Cover people who move country, including several times a year** (2026-12-20) - accepted.
+Moves are detected from the record rather than asked for, using settled stays of 60 nights with trips of up to a month absorbed, so holidays aren't moves. Each rule may record its part-year treatment with sources; nine do so far, and the rest say plainly that it isn't recorded. Answers can be given per tax year because they genuinely change in the year of a move. The integration flags and counts but doesn't apply split-year or part-year rules, because they depend on homes, work and intentions.

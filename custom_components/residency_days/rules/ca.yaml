@@ -23,3 +23,9 @@ versions:
         label: 183 days in the calendar year
         type: threshold
         at_least: 183
+part_year:
+  treatment: part_year
+  summary: >-
+    You become a Canadian resident when you have enough residential ties, usually the first day you live in Canada. Income earned outside Canada before then is not taxed in Canada, though it is reported.
+  sources:
+    - https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/newcomers-canada-immigrants.html

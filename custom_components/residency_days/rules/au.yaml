@@ -23,3 +23,10 @@ versions:
         label: 183-day test
         type: threshold
         at_least: 183
+part_year:
+  treatment: part_year
+  summary: >-
+    If you become or stop being an Australian resident during the income year, resident rates apply with a part-year tax-free threshold, reduced for the months you were not resident.
+  sources:
+    - https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/coming-to-australia/tax-free-threshold-for-newcomers-to-australia
+    - https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/living-overseas-and-becoming-a-foreign-tax-resident
