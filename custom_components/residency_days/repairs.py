@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 import voluptuous as vol
 
-from .const import CONF_RULES
+from .const import CONF_RULES, DOMAIN
 
 
 class AddRuleFlow(RepairsFlow):
@@ -25,7 +25,8 @@ class AddRuleFlow(RepairsFlow):
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         if user_input is not None:
             entry = self.hass.config_entries.async_get_entry(self.entry_id)
-            if entry is not None:
+            known = self.hass.data.get(DOMAIN, {}).get("rules", {})
+            if entry is not None and entry.domain == DOMAIN and self.rule_id in known:
                 rules = list(entry.options.get(CONF_RULES, []))
                 if self.rule_id not in rules:
                     rules.append(self.rule_id)
@@ -37,5 +38,6 @@ class AddRuleFlow(RepairsFlow):
 async def async_create_fix_flow(
     hass: HomeAssistant, issue_id: str, data: dict[str, str | int | float | None] | None
 ) -> RepairsFlow:
-    assert data is not None
+    if not data or "entry_id" not in data or "rule_id" not in data:
+        raise ValueError(f"repair issue {issue_id} has no fix data")
     return AddRuleFlow(str(data["entry_id"]), str(data["rule_id"]))

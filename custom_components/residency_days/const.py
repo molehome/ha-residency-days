@@ -18,6 +18,7 @@ CONF_SUGGEST_DAYS: Final = "suggest_days"
 DEFAULT_GAP_HOURS: Final = 26
 DEFAULT_SUGGEST_DAYS: Final = 30
 SAMPLE_INTERVAL_MINUTES: Final = 60
+CHANGE_CHECK_SECONDS: Final = 60  # GPS updates faster than countries change
 MIN_RECORD_SPACING_MINUTES: Final = 55
 MAX_GAP_HOURS: Final = 36  # an observation is assumed to hold at most this long
 MAX_GPS_ACCURACY_M: Final = 50_000

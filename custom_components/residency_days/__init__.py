@@ -13,6 +13,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
 from homeassistant.core import Event, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
@@ -92,8 +93,9 @@ SERVICE_EXCLUDE = "exclude_days"
 SERVICE_REMOVE_EXCLUSIONS = "remove_exclusions"
 SERVICE_EXPORT = "export"
 SERVICE_REPORT = "get_report"
+SERVICE_DELETE = "delete_history"
 
-_COUNTRY = vol.All(cv.string, vol.Length(min=2, max=2), vol.Upper)
+_COUNTRY = vol.All(cv.string, vol.Upper, vol.Match(r"^[A-Z]{2}$"))
 _BASE = {
     vol.Required(CONF_PERSON): cv.entity_id,
     vol.Required("start_date"): cv.date,
@@ -121,6 +123,8 @@ def _dates(call: ServiceCall) -> list[date]:
 
 
 def _register_services(hass: HomeAssistant) -> None:
+    """Register the actions. All are admin-only: they read or change people's location history."""
+
     async def add_manual(call: ServiceCall) -> None:
         coord = _coordinator(hass, call.data[CONF_PERSON])
         days = _dates(call)
@@ -174,6 +178,16 @@ def _register_services(hass: HomeAssistant) -> None:
             )
         return {"person": coord.person, "days": rows, "csv": buf.getvalue()}
 
+    async def delete_history(call: ServiceCall) -> ServiceResponse:
+        person = call.data[CONF_PERSON]
+        if call.data.get("confirm") != "DELETE":
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="confirm_delete")
+        removed = await hass.async_add_executor_job(_store(hass).delete_person, person)
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            if entry.data.get(CONF_PERSON) == person:
+                await entry.runtime_data.async_refresh()
+        return {"person": person, "rows_deleted": removed}
+
     async def report(call: ServiceCall) -> ServiceResponse:
         coord = _coordinator(hass, call.data[CONF_PERSON])
         on: date | None = call.data.get("date")
@@ -210,7 +224,8 @@ def _register_services(hass: HomeAssistant) -> None:
             "results": results,
         }
 
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_ADD_MANUAL,
         add_manual,
@@ -223,8 +238,9 @@ def _register_services(hass: HomeAssistant) -> None:
             }
         ),
     )
-    hass.services.async_register(DOMAIN, SERVICE_REMOVE_MANUAL, remove_manual, schema=vol.Schema(_BASE))
-    hass.services.async_register(
+    async_register_admin_service(hass, DOMAIN, SERVICE_REMOVE_MANUAL, remove_manual, schema=vol.Schema(_BASE))
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_EXCLUDE,
         exclude,
@@ -232,16 +248,26 @@ def _register_services(hass: HomeAssistant) -> None:
             {**_BASE, vol.Required("country"): _COUNTRY, vol.Required("reason"): vol.In(EXCLUSION_REASONS)}
         ),
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_REMOVE_EXCLUSIONS,
         remove_exclusions,
         schema=vol.Schema({**_BASE, vol.Optional("country"): _COUNTRY}),
     )
-    hass.services.async_register(
-        DOMAIN, SERVICE_EXPORT, export, schema=vol.Schema(_BASE), supports_response=SupportsResponse.ONLY
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_EXPORT, export, schema=vol.Schema(_BASE), supports_response=SupportsResponse.ONLY
     )
-    hass.services.async_register(
+    async_register_admin_service(
+        hass,
+        DOMAIN,
+        SERVICE_DELETE,
+        delete_history,
+        schema=vol.Schema({vol.Required(CONF_PERSON): cv.entity_id, vol.Required("confirm"): cv.string}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_REPORT,
         report,

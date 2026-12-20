@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
+import os
 from pathlib import Path
 import sqlite3
 import threading
@@ -48,6 +49,10 @@ class Store:
 
     def _db(self) -> sqlite3.Connection:
         if self._conn is None:
+            if not self.path.exists():
+                # Location history is personal data: create the file readable by its owner only.
+                fd = os.open(self.path, os.O_CREAT | os.O_WRONLY, 0o600)
+                os.close(fd)
             self._conn = sqlite3.connect(self.path, check_same_thread=False)
             self._conn.executescript(SCHEMA)
             self._conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)", (SCHEMA_VERSION,))
@@ -167,3 +172,16 @@ class Store:
                 self._db().execute("SELECT day, country, reason FROM exclusions WHERE person = ?", (person,)).fetchall()
             )
         return [Exclusion(date.fromisoformat(d), c, r) for d, c, r in rows]
+
+    # deletion --------------------------------------------------------------
+
+    def delete_person(self, person: str) -> int:
+        """Delete everything stored for ``person``. Returns the number of rows removed."""
+        with self._lock:
+            db = self._db()
+            n = db.execute("DELETE FROM observations WHERE person = ?", (person,)).rowcount
+            n += db.execute("DELETE FROM manual_days WHERE person = ?", (person,)).rowcount
+            n += db.execute("DELETE FROM exclusions WHERE person = ?", (person,)).rowcount
+            db.commit()
+            db.execute("VACUUM")
+            return n
