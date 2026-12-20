@@ -364,3 +364,58 @@ async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
         "binary_sensor.alex_residency_location_data_gap",
     ):
         assert hass.states.get(eid) is not None, eid
+
+
+async def test_security_hardening(hass: HomeAssistant, hass_read_only_user) -> None:
+    """Actions are admin-only, country codes are strict, diagnostics redact personal facts, DB is private."""
+    import os
+    import stat
+
+    from homeassistant.core import Context
+    from homeassistant.exceptions import Unauthorized
+    import voluptuous as vol
+
+    from custom_components.residency_days.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "citizenships": ["GB", "US"], CONF_FACTS: {"uk_ties": 2}}
+    )
+    await hass.async_block_till_done()
+
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            "export",
+            {CONF_PERSON: PERSON, "start_date": date(2025, 1, 1)},
+            blocking=True,
+            return_response=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            "add_manual_days",
+            {CONF_PERSON: PERSON, "start_date": date(2025, 1, 1), "country": "=1"},
+            blocking=True,
+        )
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["options"]["citizenships"] == "**REDACTED**"
+    assert diag["options"][CONF_FACTS] == "**REDACTED**"
+
+    store = entry.runtime_data.store
+    assert stat.S_IMODE(os.stat(store.path).st_mode) == 0o600
+
+
+async def test_delete_history(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    store = entry.runtime_data.store
+    assert await hass.async_add_executor_job(store.count_observations, PERSON) == 1
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "delete_history", {CONF_PERSON: PERSON, "confirm": "yes"}, blocking=True)
+    result = await hass.services.async_call(
+        DOMAIN, "delete_history", {CONF_PERSON: PERSON, "confirm": "DELETE"}, blocking=True, return_response=True
+    )
+    # the refresh after deletion records the current location again
+    assert result["rows_deleted"] == 1

@@ -133,6 +133,7 @@ def main() -> None:
             "end_before_start": {"message": "The end date is before the start date."},
             "range_too_long": {"message": "The date range is longer than 10 years."},
             "unknown_rule": {"message": "Unknown jurisdiction: {rules}."},
+            "confirm_delete": {"message": "Type DELETE in the confirm field to delete this person's history."},
         },
         "services": {
             "add_manual_days": {
@@ -181,6 +182,18 @@ def main() -> None:
                 "name": "Export days",
                 "description": "Return one row per date with the countries present, as data and CSV.",
                 "fields": {"person": PERSON, "start_date": START, "end_date": END},
+            },
+            "delete_history": {
+                "name": "Delete history",
+                "description": "Permanently delete everything Residency Days has stored for a person: tracked "
+                "locations, manual days and exclusions. This cannot be undone.",
+                "fields": {
+                    "person": {
+                        "name": "Person",
+                        "description": "Whose history to delete. Works even if they are no longer tracked.",
+                    },
+                    "confirm": {"name": "Confirm", "description": "Type DELETE to confirm."},
+                },
             },
             "get_report": {
                 "name": "Get report",

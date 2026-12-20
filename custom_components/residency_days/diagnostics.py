@@ -4,9 +4,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import ResidencyConfigEntry
+from .const import CONF_CITIZENSHIPS, CONF_FACTS, CONF_TAX_COUNTRIES
+
+TO_REDACT = {CONF_CITIZENSHIPS, CONF_TAX_COUNTRIES, CONF_FACTS}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ResidencyConfigEntry) -> dict[str, Any]:
@@ -14,7 +18,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Residen
     n_obs = await hass.async_add_executor_job(coord.store.count_observations, coord.person)
     data = coord.data
     return {
-        "options": {k: v for k, v in entry.options.items()},
+        "options": async_redact_data(dict(entry.options), TO_REDACT),
         "source_entity": coord.source_entity,
         "rules": {
             r.id: {"versions": [v.effective_from.isoformat() for v in r.versions], "confidence": r.confidence}

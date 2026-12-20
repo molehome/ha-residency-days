@@ -20,6 +20,7 @@ from . import geo
 from .const import (
     ATTR_COUNTRY_KEYS,
     ATTR_TZ_KEYS,
+    CHANGE_CHECK_SECONDS,
     CONF_CITIZENSHIPS,
     CONF_FACTS,
     CONF_GAP_HOURS,
@@ -114,6 +115,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         self.all_rules = rules
         self.person: str = entry.data[CONF_PERSON]
         self._unsub_state: Any = None
+        self._last_change_check: datetime | None = None
 
     # -- configuration ------------------------------------------------------
 
@@ -173,6 +175,11 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
             self._unsub_state = None
 
     async def _async_source_changed(self, event: Event[EventStateChangedData]) -> None:
+        # GPS can update every few seconds; a country can't change that fast.
+        now = dt_util.utcnow()
+        if self._last_change_check and now - self._last_change_check < timedelta(seconds=CHANGE_CHECK_SECONDS):
+            return
+        self._last_change_check = now
         changed = await self.async_sample(only_if_changed=True)
         if changed:
             await self.async_request_refresh()

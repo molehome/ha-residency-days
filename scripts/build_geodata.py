@@ -19,6 +19,7 @@ Usage: python scripts/build_geodata.py ne_50m.geojson /usr/share/zoneinfo/zone.t
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -28,7 +29,10 @@ OUT = Path(__file__).resolve().parent.parent / "custom_components" / "residency_
 
 # Natural Earth features with no usable ISO code, mapped to the de jure country.
 OVERRIDES = {"Somaliland": "SO", "N. Cyprus": "CY"}
-PRECISION = 3  # ~110 m, finer than the 1:50m source
+PRECISION = 3
+NE_SOURCE = (
+    "https://github.com/nvkelso/natural-earth-vector (geojson/, public domain)"  # ~110 m, finer than the 1:50m source
+)
 
 
 def _ring(coords: list) -> list:
@@ -93,12 +97,36 @@ def main() -> None:
         countries.update(small)
     zones = build_timezones(Path(sys.argv[2]))
     OUT.mkdir(parents=True, exist_ok=True)
-    with gzip.open(OUT / "countries.json.gz", "wt", encoding="utf-8", compresslevel=9) as fh:
-        json.dump(countries, fh, separators=(",", ":"), sort_keys=True)
+    payload = json.dumps(countries, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    # mtime=0 and no file name in the header make the output byte-for-byte reproducible.
+    with (
+        open(OUT / "countries.json.gz", "wb") as raw,
+        gzip.GzipFile(filename="", mode="wb", compresslevel=9, fileobj=raw, mtime=0) as fh,
+    ):
+        fh.write(payload)
     (OUT / "timezones.json").write_text(
         json.dumps(zones, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8"
     )
+    write_provenance([Path(a) for a in sys.argv[1:]])
     print(f"{len(countries)} countries, {sum(len(v) for v in zones.values())} zones")
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_provenance(inputs: list[Path]) -> None:
+    """Record input and output hashes so changes to the bundled data are reviewable."""
+    prov = {
+        "inputs": {p.name: _sha256(p) for p in inputs},
+        "outputs": {name: _sha256(OUT / name) for name in ("countries.json.gz", "timezones.json")},
+        "sources": {
+            "ne_50m_admin_0_countries.geojson": NE_SOURCE,
+            "ne_10m_admin_0_countries.geojson": NE_SOURCE,
+            "zone.tab": "IANA tz database (public domain)",
+        },
+    }
+    (OUT / "provenance.json").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

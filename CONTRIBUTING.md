@@ -27,3 +27,12 @@ Day definitions: `any_part`, `fraction`, `midnight`, `full_day`.
 4. Run `ruff check . && ruff format --check . && pytest`.
 
 Pull requests that change `.github/workflows/`, `manifest.json` or any Python file get extra scrutiny.
+
+## Keeping the design documents current
+
+If a change alters behaviour, storage, security controls or a past decision, update the matching document in the same pull request:
+
+- [docs/design.md](docs/design.md): how it works
+- [docs/decisions.md](docs/decisions.md): add a new dated decision (don't rewrite old ones; mark them superseded)
+- [docs/privacy.md](docs/privacy.md): anything about what is stored, where, or who can access it
+- [docs/security.md](docs/security.md): controls and review results

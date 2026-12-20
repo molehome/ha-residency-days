@@ -85,6 +85,9 @@ The location is sampled every hour and whenever the source changes country. Each
 | `residency_days.remove_exclusions` | Undo exclusions |
 | `residency_days.export` | Returns one row per date (and a CSV string) for a date range |
 | `residency_days.get_report` | Returns the full evaluation for the tax period containing a date, with tests, notes and sources |
+| `residency_days.delete_history` | Permanently deletes everything stored for a person (needs `confirm: DELETE`) |
+
+All actions require an administrator (or an automation/script).
 
 Example: email yourself a report.
 
@@ -105,10 +108,25 @@ response_variable: report
 
 ## Privacy
 
-- No cloud service is used. Lookups use bundled data.
-- The database (`residency_days.db` in your config folder) stores person, timestamp, country code, time zone and source type only.
-- Diagnostics contain configuration and counts, never location history.
-- Removing a person's entry does not delete their history, so a mistake can't wipe your records. Delete the database file to remove everything.
+Full details: [docs/privacy.md](docs/privacy.md).
+
+- No cloud service is used; lookups use bundled data and nothing leaves Home Assistant.
+- The database (`residency_days.db` in your config folder, owner-only permissions) stores person, timestamp, country code, time zone and source type. **Coordinates are never stored.**
+- Sensor states are also kept by Home Assistant's recorder (10 days by default) and the database is included in Home Assistant backups. The privacy page shows how to exclude the sensors from the recorder.
+- All actions are admin-only. Diagnostics contain no location history, and personal facts are redacted.
+- Removing a person's entry keeps their history, so a mistake can't wipe your records. `residency_days.delete_history` deletes one person's data; deleting the database file removes everything.
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [docs/design.md](docs/design.md) | How it works: components, sampling, day definitions, rules, map data |
+| [docs/decisions.md](docs/decisions.md) | Why it works that way: the decision log |
+| [docs/privacy.md](docs/privacy.md) | What location data is stored, where, who can access it, and how to delete it |
+| [docs/security.md](docs/security.md) | Security controls and review results |
+| [docs/sources.md](docs/sources.md) | Every rule's sources and how they were checked |
+| [docs/jurisdictions.md](docs/jurisdictions.md) | Every rule, its assumptions and notes |
+| [docs/dashboard.yaml](docs/dashboard.yaml) | Example dashboard card |
 
 <!-- sources:start -->
 ## Sources

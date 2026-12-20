@@ -1,0 +1,76 @@
+# Decisions
+
+A log of design decisions and why they were made. Add an entry when a decision is made or reversed; don't rewrite old entries; mark them superseded instead.
+
+Format: **D-number. Title** (date) - status. Decision, then reasons.
+
+---
+
+**D1. A local HACS integration** (2026-12-20) - accepted.
+Build a custom integration distributed through HACS that runs entirely inside Home Assistant.
+Reasons: other people won't have the cloud services a personal setup might use. HACS is the normal home for community integrations, and getting into Home Assistant core isn't realistic for this kind of integration.
+
+**D2. One config entry per person** (2026-12-20) - accepted.
+Reasons: each person has their own location source, citizenships, facts and jurisdictions, and entities group naturally under one device per person.
+
+**D3. Store country codes and time zones only, never coordinates** (2026-12-20) - accepted.
+Reasons: day counting only needs the country and local date. Not keeping coordinates removes most of the privacy risk. See [privacy.md](privacy.md).
+
+**D4. Offline geocoding from bundled public-domain data, no Python dependencies** (2026-12-20) - accepted.
+Natural Earth 1:50m (plus 1:10m for territories it lacks) and IANA `zone.tab`.
+Reasons: no network calls, no API keys, no supply-chain dependencies. 1:50m is accurate enough for countries at about 0.6 MB.
+
+**D5. Rules are versioned YAML data, never code** (2026-12-20) - accepted.
+Loaded with `yaml.safe_load` and validated against a fixed set of test types. A law change adds a dated version.
+Reasons: contributors can correct rules without touching code, a malicious rule can only be wrong data, and past years keep their own rules.
+
+**D6. Each jurisdiction's own day definition; the stricter reading when a source is silent** (2026-12-20) - accepted.
+Reasons: countries genuinely differ (UK midnight, China full 24 hours). When a source doesn't say how part days count, counting any part of a day errs towards flagging residency, not missing it. The assumption is written in the rule's notes.
+
+**D7. Status words avoid declaring residency** (2026-12-20) - accepted.
+`threshold_met` / `below_threshold` / `indicative`, not "resident". The exception is `resident_by_status`, where citizenship or a green card decides it by law.
+Reasons: day tests are usually one input among several. The integration is a record-keeping aid, not advice.
+
+**D8. Only add rules that can be checked against a source, with verification tiers and review dates** (2026-12-20) - accepted.
+`verification: official | secondary`, `last_reviewed`, and a monthly CI job that fails on rules older than a year.
+Reasons: accuracy matters more than coverage, and users need to see how much to trust each rule.
+
+**D9. Indicative rules for undefined or non-day tests** (2026-12-20) - accepted.
+Germany, Austria, Sweden, Denmark, Switzerland and others use "six months" with undefined "short interruptions". These are modelled as continuous stays bridging gaps of up to 14 days and marked indicative. Countries with no day test (Netherlands, Belgium, France, Japan, Mexico...) show days only.
+Reasons: showing the count is still useful, but the integration must not imply a legal answer the law doesn't give. The 14-day bridge is an assumption, written in each rule.
+
+**D10. Approximate 12- and 36-month windows as 365 and 1,095 days** (2026-12-20) - accepted.
+Reasons: simple and predictable. The difference is at most a day, and each rule notes it.
+
+**D11. Citizenship-driven setup with derived facts** (2026-12-20) - accepted.
+Setup asks for citizenships and tax countries, suggests rules and derives facts (such as whether Schengen 90/180 applies). User answers override derived facts.
+Reasons: people with several nationalities and filing obligations can't sensibly pick from 98 rules by hand. Citizenship-based taxation (US) must not depend on day counts.
+
+**D12. Suggest rules through Repairs after 30 days in a country** (2026-12-20) - accepted, threshold configurable.
+Reasons: travel patterns change, and a one-click fixable issue is the native Home Assistant way to ask.
+
+**D13. Schengen membership has dates; microstates count as inside** (2026-12-20) - accepted.
+Croatia from 2023-01-01, Bulgaria and Romania from 2024-03-31. Monaco, San Marino and Vatican City are counted. Cyprus and Ireland are not members.
+Reasons: past days must be counted against the membership that applied then. The microstates have open borders with the area.
+
+**D14. All actions are admin-only; deleting history needs a typed confirmation** (2026-12-20) - accepted.
+Reasons: the actions read or change people's location history. Home Assistant has no per-person permissions, so admin is the safe line. `delete_history` is irreversible.
+
+**D15. Removing an entry keeps the person's history** (2026-12-20) - accepted.
+Reasons: tax records can be needed years later, and an accidental removal must not destroy them. Deletion is a separate, explicit action.
+
+**D16. Security posture of the repository** (2026-12-20) - accepted.
+Protected `main` (PRs only, no force pushes or deletions, required checks), immutable releases and protected `v*` tags, SHA-pinned actions with a read-only token, approval for workflows from outside contributors, Dependabot, CodeQL, secret scanning with push protection, private vulnerability reporting. See [security.md](security.md).
+
+**D17. Nothing is released until it has been tested on a non-production Home Assistant** (2026-12-20) - accepted.
+Reasons: releases are immutable once published.
+
+**D18. Generated documentation is checked in CI** (2026-12-20) - accepted.
+Jurisdictions, sources, the README Sources section and translations are generated from the rule files. Tests fail if they are stale.
+Reasons: the public description of sources must always match the rules.
+
+**D19. Minimum Home Assistant 2026.2** (2026-12-20) - accepted.
+Tested on 2026.2 (Python 3.13) and 2026.10 (Python 3.14). Brand images in the integration need 2026.3+ to display.
+
+**D20. Portugal and Sweden count overnight days** (2026-12-20) - accepted, corrects an earlier rule.
+The official sources count only days that include an overnight stay, so these rules use `midnight`. The first version used `any_part`.

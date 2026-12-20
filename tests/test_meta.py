@@ -57,3 +57,14 @@ def test_manifest_and_hacs() -> None:
     assert manifest["domain"] == "residency_days"
     assert manifest["requirements"] == []
     assert json.loads((ROOT / "hacs.json").read_text())["name"] == manifest["name"]
+
+
+def test_bundled_data_matches_provenance() -> None:
+    """A change to the bundled map data must come with a matching provenance record (reviewable in PRs)."""
+    import hashlib
+
+    data = COMP / "data"
+    prov = json.loads((data / "provenance.json").read_text())
+    for name, digest in prov["outputs"].items():
+        assert hashlib.sha256((data / name).read_bytes()).hexdigest() == digest, name
+    assert set(prov["outputs"]) == {p.name for p in data.iterdir() if p.name != "provenance.json"}
