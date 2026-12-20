@@ -8,7 +8,7 @@ It runs entirely inside Home Assistant. Location is looked up offline from bundl
 
 ![Example Residency Days dashboard showing current country, days by country and residency test results](https://raw.githubusercontent.com/molehome/ha-residency-days/main/docs/images/dashboard.png)
 
-*The example dashboard from [`docs/dashboard.yaml`](docs/dashboard.yaml), with demo data for a made-up person.*
+*The example dashboard from [`docs/dashboard.yaml`](docs/dashboard.yaml), with demo data for a made-up person: a UK citizen living in London with three years of history and three UK ties. At 179 days they are already UK resident under the sufficient ties test, well before the 183-day automatic test.*
 
 ## What you get
 
@@ -22,7 +22,7 @@ For each tracked person:
 | `sensor.<person>_residency_schengen_area_90_180_days_used` / `_remaining` | Days used and left in the rolling 180-day window |
 | `binary_sensor.<person>_residency_location_data_gap` | On when no location has been recorded for too long (also raises a Repairs issue) |
 
-Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold`, `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
+Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
 
 ## Jurisdictions
 
@@ -73,11 +73,13 @@ The next step suggests jurisdictions from those answers, and you can add or remo
 
 Under **Configure** you can change all of this, the gap-alert threshold, and answer the facts some rules need (for example your UK ties). Answers implied by citizenship are pre-filled.
 
+**Fill in your history.** Many tests look back further than the day you install: the UK tax year starts on 6 April, Ireland's second test and the US test look back one and two years, and Schengen looks back 180 days. Until those days are filled in, a test that isn't met shows `incomplete_history` with an `untracked_days` count, rather than a reassuring "below threshold". Add earlier stays with the **Add manual days** action, one call per stay (for example, `GB` from 2025-01-01 to 2025-12-31, then your trips). The status only changes to `incomplete_history` when the missing days could change the result.
+
 The location is sampled every hour and whenever the source changes country. Each sample is assumed to hold until the next one, for up to 36 hours; after that the time is unknown and shows up as `incomplete_days`.
 
 ## Example dashboard
 
-[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status and the Schengen allowance. Replace `alex` with your person.
+[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status in plain words (with a countdown only while a test is still open) and the Schengen allowance, plus a warning when days from before tracking began are missing. Replace `alex` with your person.
 
 ## Actions
 

@@ -10,6 +10,7 @@ import pytest
 
 from custom_components.residency_days.engine.evaluate import (
     BELOW_THRESHOLD,
+    INCOMPLETE_HISTORY,
     INDICATIVE,
     LIMIT_EXCEEDED,
     NEEDS_FACTS,
@@ -321,7 +322,34 @@ def test_us_citizen_resident_by_status(rules) -> None:
         RESIDENT_BY_STATUS
     )
     assert ev(days, date(2025, 12, 31), {"us_green_card": True}).evaluate(rules["us"]).status == RESIDENT_BY_STATUS
-    assert ev(days, date(2025, 12, 31), {"citizenships": ["GB"]}).evaluate(rules["us"]).status == BELOW_THRESHOLD
+    # Tracking began on 1 Jan 2025, so 2023-2024 (part of the US look-back) are unknown.
+    res = ev(days, date(2025, 12, 31), {"citizenships": ["GB"]}).evaluate(rules["us"])
+    assert res.status == INCOMPLETE_HISTORY
+    assert res.untracked_days == 365 + 366
+    assert res.days_to_threshold == 183 - 5
+
+
+def test_untracked_days(rules) -> None:
+    days = year_days("US", 2025, 5)
+    tracked_since_2023 = Evaluator(days, date(2025, 12, 31), {}, tracking_start=date(2023, 1, 1))
+    res = tracked_since_2023.evaluate(rules["us"])
+    assert res.status == BELOW_THRESHOLD
+    assert res.untracked_days == 0
+    # Manual days fill the history before tracking began.
+    filled = stay(stay(dict(days), "GB", date(2023, 1, 1), 365), "GB", date(2024, 1, 1), 366)
+    res = Evaluator(filled, date(2025, 12, 31), {}, tracking_start=date(2025, 1, 1)).evaluate(rules["us"])
+    assert res.status == BELOW_THRESHOLD and res.untracked_days == 0
+    # Installed mid-year: the UK tax year is below 183 so far, but days before tracking are missing.
+    uk = stay({}, "GB", date(2026, 12, 1), 20)
+    res = Evaluator(uk, date(2026, 12, 20), {"uk_resident_prior_3_years": True, "uk_ties": 0}).evaluate(rules["gb"])
+    assert res.status == INCOMPLETE_HISTORY
+    assert res.untracked_days == (date(2026, 12, 1) - date(2026, 4, 6)).days
+    # A met test never shows a countdown.
+    res = Evaluator(
+        stay({}, "GB", date(2026, 4, 6), 150), date(2026, 9, 2), {"uk_resident_prior_3_years": True, "uk_ties": 2}
+    ).evaluate(rules["gb"])
+    assert res.status == THRESHOLD_MET
+    assert res.days_to_threshold is None
 
 
 def test_derived_facts_and_suggestions(rules) -> None:
@@ -340,7 +368,8 @@ def test_romania_window_must_end_in_year(rules) -> None:
     days = stay({}, "RO", date(2024, 9, 1), 184)  # ends early March 2025
     assert ev(days, date(2025, 12, 31)).evaluate(rules["ro"], date(2025, 6, 1)).status == THRESHOLD_MET
     # 2024: no 12-month window ending in 2024 holds more than 183 days
-    assert ev(days, date(2025, 12, 31)).evaluate(rules["ro"], date(2024, 12, 31)).status == BELOW_THRESHOLD
+    full = Evaluator(days, date(2025, 12, 31), tracking_start=date(2023, 1, 1))
+    assert full.evaluate(rules["ro"], date(2024, 12, 31)).status == BELOW_THRESHOLD
     # Bulgaria (any window touching the year) counts the same stay in 2024
     days_bg = stay({}, "BG", date(2024, 9, 1), 184)
     assert ev(days_bg, date(2025, 12, 31)).evaluate(rules["bg"], date(2024, 12, 31)).status == THRESHOLD_MET
@@ -373,7 +402,8 @@ def test_portugal_and_sweden_count_overnight_days(rules) -> None:
 
 
 def test_jersey_rules(rules) -> None:
-    assert ev(year_days("JE", 2025, 10), date(2025, 12, 31)).evaluate(rules["je"]).status == BELOW_THRESHOLD
+    je = Evaluator(year_days("JE", 2025, 10), date(2025, 12, 31), tracking_start=date(2021, 1, 1))
+    assert je.evaluate(rules["je"]).status == BELOW_THRESHOLD
     res = ev(year_days("JE", 2025, 10), date(2025, 12, 31), {"je_place_of_abode": True}).evaluate(rules["je"])
     assert res.status == THRESHOLD_MET
     four = {}

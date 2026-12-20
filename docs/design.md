@@ -83,7 +83,7 @@ Test types:
 | `uk_srt` | the UK Statutory Residence Test's day tests, ties table and deeming rule |
 | `stay_limit` | days used in a rolling window against a cap (Schengen 90/180) |
 
-Statuses: `threshold_met`, `below_threshold`, `needs_facts`, `indicative`, `resident_by_status`, `not_applicable`, and for stay limits `within_limit` / `limit_exceeded`. The wording avoids saying someone *is* resident, except where citizenship or a green card makes it so by law.
+Statuses: `threshold_met`, `below_threshold`, `incomplete_history` (below so far, but the period includes enough unrecorded days from before tracking began to change that), `needs_facts`, `indicative`, `resident_by_status`, `not_applicable`, and for stay limits `within_limit` / `limit_exceeded`. The wording avoids saying someone *is* resident, except where citizenship or a green card makes it so by law.
 
 ## Facts and suggestions
 
@@ -110,3 +110,7 @@ Per person: current country, countries this year, one days sensor per tax rule, 
 - Engine tests include published worked examples (IRS, SARS, Revenue Ireland). Integration tests run a real Home Assistant core.
 - CI runs on every pull request and weekly: hassfest, HACS validation, ruff, pytest, CodeQL. A monthly job flags rules not reviewed for a year.
 - Tested on Home Assistant 2026.2 (Python 3.13) and 2026.10 (Python 3.14).
+
+### Countdowns and missing history
+
+`days_to_threshold` is shown only while a test is still open: it is cleared once the test is met. For the UK it counts down to the 183-day automatic test while the ties test is undecided or not met. `untracked_days` counts days in the periods a rule looks at (including look-back years and the Schengen window) that fall before tracking began and have no manual entry.

@@ -89,6 +89,7 @@ def _result_attributes(rule: Rule, res: RuleResult) -> dict[str, Any]:
         "threshold_days": res.threshold_days,
         "days_to_threshold": res.days_to_threshold,
         "incomplete_days": res.incomplete_days,
+        "untracked_days": res.untracked_days,
         "tests": [
             {
                 "id": t.id,

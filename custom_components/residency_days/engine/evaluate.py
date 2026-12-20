@@ -20,6 +20,9 @@ NOT_APPLICABLE = "not_applicable"
 WITHIN_LIMIT = "within_limit"
 RESIDENT_BY_STATUS = "resident_by_status"
 LIMIT_EXCEEDED = "limit_exceeded"
+# Below the threshold, but the period includes days from before tracking began
+# that have not been filled in, so the count may be too low.
+INCOMPLETE_HISTORY = "incomplete_history"
 
 # UK Statutory Residence Test, sufficient ties table (RDR3).
 # (min_days, max_days, ties needed) for leavers (UK resident in >=1 of the 3
@@ -56,6 +59,7 @@ class RuleResult:
     days_to_threshold: int | None = None
     threshold_days: int | None = None
     incomplete_days: int = 0
+    untracked_days: int = 0
     deemed_days: int = 0
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -115,6 +119,17 @@ class Evaluator:
         while d <= end:
             rec = self.days.get(d)
             if rec is None or not rec.complete:
+                n += 1
+            d += timedelta(days=1)
+        return n
+
+    def untracked(self, start: date, end: date) -> int:
+        """Days in [start, end] before tracking began that have no record (not even a manual day)."""
+        last = min(end, self.tracking_start - timedelta(days=1), self.today)
+        n = 0
+        d = start
+        while d <= last:
+            if d not in self.days:
                 n += 1
             d += timedelta(days=1)
         return n
@@ -210,7 +225,8 @@ class Evaluator:
         value = round(float(total), 2)
         detail = "; ".join(notes) if notes else None
         res = TestResult(test["id"], test["label"], met, value, thr, detail)
-        return res, counts
+        earliest = spec.shift(period, -(len(weights) - 1)).start
+        return res, counts, value, need, earliest
 
     def _rolling(self, rule: Rule, period: Period, test: dict):
         win = test["window_days"]
@@ -382,9 +398,11 @@ class Evaluator:
             result.status = LIMIT_EXCEEDED if res.met else WITHIN_LIMIT
             result.threshold_days = test["max_days"]
             result.days_to_threshold = extra["remaining"]
+            result.untracked_days = self.untracked(date.fromisoformat(extra["window_start"]), as_of)
             return result
 
         status_reason = self._resident_by_status(rule)
+        earliest = period.start
         primary_need: int | None = None
         primary_value: int | None = None
         any_met = False
@@ -413,14 +431,15 @@ class Evaluator:
                 result.deemed_days = deemed
                 result.extra.update(extra)
                 result.threshold_days = 183
-                result.days_to_threshold = max(0, 183 - days)
-                return result
+                # Count down to the 183-day automatic test only while the outcome is still open.
+                result.days_to_threshold = None if status == THRESHOLD_MET else max(0, 183 - days)
+                return self._finish(result, earliest)
             if ttype == "threshold":
                 res, value, need = self._threshold(rule, version, period, test)
             elif ttype == "lookback":
-                res, counts = self._lookback(rule, period, test)
+                res, counts, value, need, start = self._lookback(rule, period, test)
                 result.extra.setdefault("lookback", {})[test["id"]] = counts
-                value, need = None, None
+                earliest = min(earliest, start)
             elif ttype == "rolling":
                 res, value, need = self._rolling(rule, period, test)
             elif ttype == "continuous":
@@ -449,4 +468,14 @@ class Evaluator:
         if primary_need is not None and primary_value is not None:
             result.threshold_days = primary_need
             result.days_to_threshold = max(0, primary_need - int(primary_value))
+        if result.status == THRESHOLD_MET:
+            result.days_to_threshold = None
+        return self._finish(result, earliest)
+
+    def _finish(self, result: RuleResult, earliest: date) -> RuleResult:
+        result.untracked_days = self.untracked(earliest, result.period_end)
+        # Only flag missing history when it is enough to change the outcome.
+        gap = result.days_to_threshold
+        if result.status == BELOW_THRESHOLD and result.untracked_days and (gap is None or result.untracked_days >= gap):
+            result.status = INCOMPLETE_HISTORY
         return result

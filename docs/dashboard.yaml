@@ -36,12 +36,31 @@ cards:
   - type: markdown
     title: Residency tests
     content: |
+      {% set labels = {
+        'threshold_met': 'meets the test',
+        'below_threshold': 'below the test',
+        'incomplete_history': 'below the test so far, but some days are missing',
+        'needs_facts': 'needs more facts (answer them in the integration options)',
+        'indicative': 'indicative only, days alone do not decide this',
+        'resident_by_status': 'resident by citizenship or status',
+      } %}
+      {% macro days(n) %}{{ n }} day{{ 's' if n | int(0) != 1 }}{% endmacro %}
       {% for s in states.sensor
            | selectattr('entity_id', 'search', '^sensor[.]alex_residency_.*_days$')
            | selectattr('attributes.status', 'defined') -%}
-      **{{ s.attributes.jurisdiction }}**: {{ s.state }} day{{ 's' if s.state | int(0) != 1 }} in {{ s.attributes.period }},
-      {{ s.attributes.status | replace('_', ' ') }}
-      {%- if s.attributes.days_to_threshold %} ({{ s.attributes.days_to_threshold }} to go){% endif %}
-      {%- if s.attributes.incomplete_days %}, {{ s.attributes.incomplete_days }} day{{ 's' if s.attributes.incomplete_days != 1 }} with gaps{% endif %}
+      {% set a = s.attributes -%}
+      {% set t = a.tests | rejectattr('skipped') | list -%}
+      {% set met = t | selectattr('met', 'true') | selectattr('met_indicates', 'eq', 'resident') | first | default(none) -%}
+      **{{ a.jurisdiction }}**: {{ days(s.state) }} in {{ a.period }}, {{ labels.get(a.status, a.status | replace('_', ' ')) }}
+      {%- if a.status == 'threshold_met' and met %} ({{ met.label }}){% endif %}
+      {%- if a.days_to_threshold %} ({% if a.lookback is defined and t and t[0].id in a.lookback %}{{ t[0].value | round | int }} weighted days so far, {% endif %}{{ a.days_to_threshold }} more day{{ 's' if a.days_to_threshold != 1 }} to reach {{ a.threshold_days }}){% endif %}
+      {%- if a.untracked_days %}. {{ days(a.untracked_days) }} from before tracking began are missing: add them with *Add manual days*{% endif %}
+      {%- if a.incomplete_days %}. {{ days(a.incomplete_days) }} with gaps{% endif %}
+
+      {% endfor -%}
+      {% for s in states.sensor
+           | selectattr('entity_id', 'search', '^sensor[.]alex_residency_.*_days_remaining$') -%}
+      **{{ s.attributes.jurisdiction }}**: {{ days(s.state) }} left of {{ s.attributes.threshold_days }}
+      {%- if s.attributes.untracked_days %} ({{ days(s.attributes.untracked_days) }} from before tracking began are not counted){% endif %}
 
       {% endfor %}
