@@ -74,3 +74,6 @@ Tested on 2026.2 (Python 3.13) and 2026.10 (Python 3.14). Brand images in the in
 
 **D20. Portugal and Sweden count overnight days** (2026-12-20) - accepted, corrects an earlier rule.
 The official sources count only days that include an overnight stay, so these rules use `midnight`. The first version used `any_part`.
+
+**D21. Rewrite history once to remove a personal email address** (2026-12-20) - accepted.
+The initial commit's author email was replaced with the maintainer's GitHub no-reply address, and `main` was force-pushed during a brief, deliberate pause of the `protect-main` ruleset. Commit ids changed; file contents did not. This is a one-off: history on `main` is otherwise never rewritten.
