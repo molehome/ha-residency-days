@@ -23,7 +23,7 @@ Day definitions: `any_part`, `fraction`, `midnight`, `full_day`.
 
 1. Add or update the rule file.
 2. Add a test in `tests/test_engine.py`, ideally a worked example published by the tax authority.
-3. Run `python scripts/build_docs.py` and `python scripts/build_translations.py` to regenerate the docs and translations.
+3. Run `python scripts/build_docs.py` and `python scripts/build_translations.py`. This regenerates `docs/jurisdictions.md`, `docs/sources.md`, the Sources section of the README and the translations. CI fails if they are out of date, so the public source list always matches the rules.
 4. Run `ruff check . && ruff format --check . && pytest`.
 
 Pull requests that change `.github/workflows/`, `manifest.json` or any Python file get extra scrutiny.

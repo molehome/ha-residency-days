@@ -110,13 +110,23 @@ response_variable: report
 - Diagnostics contain configuration and counts, never location history.
 - Removing a person's entry does not delete their history, so a mistake can't wipe your records. Delete the database file to remove everything.
 
+<!-- sources:start -->
+## Sources
+
+Each rule is written from cited sources and records how it was checked. Of the 98 rules, 29 are checked against official sources (tax authorities, the law, or
+the authorities' OECD submissions) and 69 against a reputable adviser summary (mainly PwC Worldwide Tax Summaries).
+Every rule has a `last_reviewed` date, and a monthly CI job flags any rule not re-checked within a year.
+
+Full list of sources per jurisdiction, how verification works, and the map data: [docs/sources.md](docs/sources.md).
+<!-- sources:end -->
+
 ## Contributing
 
 Rules are YAML data files, never code. See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Credits
 
-- Country boundaries: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- Country boundaries: [Natural Earth](https://www.naturalearthdata.com/) 1:50m, plus 1:10m for Gibraltar (public domain).
 - Time zones: [IANA tz database](https://www.iana.org/time-zones) `zone.tab` (public domain).
 
 Licence: MIT.
