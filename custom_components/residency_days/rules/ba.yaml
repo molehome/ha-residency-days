@@ -1,0 +1,28 @@
+id: ba
+name: Bosnia and Herzegovina
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 'Each entity has its own rule, all at 183 days: the Federation and Brcko District per calendar year or tax period,
+  Republika Srpska in a 12-month period starting or ending in the tax year.'
+territory:
+- BA
+home_countries:
+- BA
+sources:
+- https://taxsummaries.pwc.com/bosnia-and-herzegovina/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The entities cannot be told apart from location data here, so the calendar-year count is shown and the result is indicative.
+versions:
+- effective_from: 2009-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183

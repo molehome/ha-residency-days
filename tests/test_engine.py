@@ -42,7 +42,7 @@ def ev(days, today, facts=None):
 
 
 def test_all_rules_load(rules) -> None:
-    assert len(rules) == 67
+    assert len(rules) == 98
     for rule in rules.values():
         assert rule.sources
         for note in rule.notes:
@@ -362,3 +362,28 @@ def test_cyprus_sixty_day_rule(rules) -> None:
     assert ev(days, date(2025, 12, 31)).evaluate(rules["cy"]).status == BELOW_THRESHOLD
     res = ev(days, date(2025, 12, 31), {"cy_60_day_conditions": True}).evaluate(rules["cy"])
     assert res.status == THRESHOLD_MET
+
+
+def test_portugal_and_sweden_count_overnight_days(rules) -> None:
+    days = stay({}, "PT", date(2025, 1, 1), 190, midnight=False)  # day trips only
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["pt"]).status == BELOW_THRESHOLD
+    days = stay({}, "PT", date(2025, 1, 1), 190)
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["pt"]).status == THRESHOLD_MET
+    assert rules["se"].current.day_definition == "midnight"
+
+
+def test_jersey_rules(rules) -> None:
+    assert ev(year_days("JE", 2025, 10), date(2025, 12, 31)).evaluate(rules["je"]).status == BELOW_THRESHOLD
+    res = ev(year_days("JE", 2025, 10), date(2025, 12, 31), {"je_place_of_abode": True}).evaluate(rules["je"])
+    assert res.status == THRESHOLD_MET
+    four = {}
+    for y in (2021, 2022, 2023, 2024):
+        year_days("JE", y, 95, four)
+    assert ev(four, date(2025, 12, 31)).evaluate(rules["je"]).status == THRESHOLD_MET
+
+
+def test_every_rule_has_an_official_or_secondary_source(rules) -> None:
+    for rule in rules.values():
+        assert rule.verification in {"official", "secondary"}
+        assert rule.last_reviewed is not None
+        assert all(s.startswith("https://") for s in rule.sources)

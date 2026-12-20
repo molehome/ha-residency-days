@@ -2,7 +2,7 @@ id: my
 name: Malaysia
 kind: tax
 confidence: day_test
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
 summary: 182 days or more in Malaysia in the calendar year.
 territory:
@@ -10,6 +10,7 @@ territory:
 home_countries:
 - MY
 sources:
+- https://www.hasil.gov.my/en/individual/individual-life-cycle/income-declaration/non-resident/
 - https://taxsummaries.pwc.com/malaysia/individual/residence
 notes:
 - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter

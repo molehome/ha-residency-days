@@ -1,0 +1,29 @@
+id: rs
+name: Serbia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more, continuous or with breaks, in a 12-month period that begins or ends in the tax year.
+territory:
+- RS
+home_countries:
+- RS
+sources:
+- https://taxsummaries.pwc.com/serbia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Residence or centre of business and vital interests in Serbia are separate tests and are not assessed.
+versions:
+- effective_from: 2001-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: 183 days in a 12-month period touching the year
+    type: rolling
+    window_days: 365
+    at_least: 183

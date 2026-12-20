@@ -1,0 +1,37 @@
+id: gi
+name: Gibraltar
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days in a tax year, or more than 300 days in total over three consecutive years of assessment.
+territory:
+- GI
+home_countries:
+- GI
+sources:
+- https://taxsummaries.pwc.com/gibraltar/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The year of assessment is taken as 1 July to 30 June.
+- Non-day tests are not assessed.
+versions:
+- effective_from: 2011-07-01
+  day_definition: any_part
+  period:
+    type: fiscal_year
+    start: 07-01
+  tests:
+  - id: presence
+    label: 183 days in the year of assessment
+    type: threshold
+    at_least: 183
+  - id: three_years
+    label: More than 300 days over three consecutive years
+    type: lookback
+    weights:
+    - 1
+    - 1
+    - 1
+    more_than: 300

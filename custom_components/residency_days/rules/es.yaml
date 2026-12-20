@@ -2,23 +2,29 @@ id: es
 name: Spain
 kind: tax
 confidence: day_test
-verification: secondary
+verification: official
 last_reviewed: 2026-12-20
 summary: More than 183 days in Spain in the calendar year.
-territory: [ES]
-home_countries: [ES]
+territory:
+- ES
+home_countries:
+- ES
 sources:
-  - https://taxsummaries.pwc.com/spain/individual/residence
+- https://www.oecd.org/tax/automatic-exchange/crs-implementation-and-assistance/tax-residency/Spain-Tax-Residency.pdf
+- https://taxsummaries.pwc.com/spain/individual/residence
 notes:
-  - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
-  - Sporadic absences count as days in Spain unless you can prove tax residence elsewhere; this integration only counts days actually spent in Spain.
-  - Centre of economic interests and family-presumption tests are not assessed.
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Sporadic absences count as days in Spain unless you can prove tax residence elsewhere; this integration only counts days
+  actually spent in Spain.
+- Centre of economic interests and family-presumption tests are not assessed.
 versions:
-  - effective_from: 1999-01-01
-    day_definition: any_part
-    period: {type: calendar_year}
-    tests:
-      - id: presence
-        label: More than 183 days in the calendar year
-        type: threshold
-        more_than: 183
+- effective_from: 1999-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 183 days in the calendar year
+    type: threshold
+    more_than: 183

@@ -1,0 +1,39 @@
+id: bd
+name: Bangladesh
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in the income year, or 90 days in the year and 365 days over the four previous years.
+territory:
+- BD
+home_countries:
+- BD
+sources:
+- https://taxsummaries.pwc.com/bangladesh/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The income year is taken as 1 July to 30 June.
+versions:
+- effective_from: 2023-07-01
+  day_definition: any_part
+  period:
+    type: fiscal_year
+    start: 07-01
+  tests:
+  - id: presence
+    label: 183 days in the income year
+    type: threshold
+    at_least: 183
+  - id: ninety_365
+    label: 90 days this year and 365 over the previous four years
+    type: lookback
+    weights:
+    - 0
+    - 1
+    - 1
+    - 1
+    - 1
+    at_least: 365
+    current_at_least: 90

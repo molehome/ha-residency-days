@@ -1,0 +1,29 @@
+id: zm
+name: Zambia
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in a charge year makes you resident; otherwise residence depends on whether you are there only for
+  a temporary purpose.
+territory:
+- ZM
+home_countries:
+- ZM
+sources:
+- https://taxsummaries.pwc.com/zambia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The charge year is taken as the calendar year.
+- The main test is intention (more than a temporary purpose), so the result is indicative.
+versions:
+- effective_from: 1966-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the charge year
+    type: threshold
+    at_least: 183

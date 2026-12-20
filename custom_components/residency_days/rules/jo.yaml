@@ -1,0 +1,27 @@
+id: jo
+name: Jordan
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: At least 183 days in Jordan during the year, consecutive or interrupted.
+territory:
+- JO
+home_countries:
+- JO
+sources:
+- https://taxsummaries.pwc.com/jordan/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The year is taken as the calendar year.
+versions:
+- effective_from: 2015-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the year
+    type: threshold
+    at_least: 183
