@@ -1,0 +1,26 @@
+id: us
+name: United States
+kind: tax
+confidence: day_test
+summary: Substantial presence test - at least 31 days this year and 183 weighted days over three years (this year x1, last year x1/3, the year before x1/6).
+territory: [US]
+home_countries: [US]
+sources:
+  - https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test
+  - https://taxsummaries.pwc.com/united-states/individual/residence
+notes:
+  - Any part of a day in the US counts as a day.
+  - US citizens and green card holders are US tax residents whatever their day count.
+  - Days that do not count (commuting from Canada or Mexico, transit of under 24 hours, a medical condition that arose in the US, exempt students, teachers and diplomats) can be excluded with the residency_days.exclude_days action.
+  - The closer connection exception can still apply below 183 days in the current year (IRS Form 8840).
+versions:
+  - effective_from: 1985-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: substantial_presence
+        label: Substantial presence test
+        type: lookback
+        weights: [1, "1/3", "1/6"]
+        at_least: 183
+        current_at_least: 31

@@ -1,0 +1,23 @@
+id: dk
+name: Denmark
+kind: tax
+confidence: indicative
+summary: A stay of at least six consecutive months makes you fully tax liable from the first day; short holiday trips abroad count towards it.
+territory: [DK]
+home_countries: [DK]
+sources:
+  - https://taxsummaries.pwc.com/denmark/individual/residence
+notes:
+  - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
+  - Stays abroad for work may interrupt the six months; only holiday-length gaps are bridged here.
+  - Having a residence available in Denmark is a separate test and is not assessed.
+versions:
+  - effective_from: 1970-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: six_months
+        label: Six consecutive months
+        type: continuous
+        at_least: 183
+        max_absence_days: 14

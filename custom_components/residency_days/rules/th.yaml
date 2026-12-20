@@ -1,0 +1,20 @@
+id: th
+name: Thailand
+kind: tax
+confidence: day_test
+summary: 180 days or more in Thailand in the calendar year, added up across stays.
+territory: [TH]
+home_countries: [TH]
+sources:
+  - https://taxsummaries.pwc.com/thailand/individual/residence
+notes:
+  - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+versions:
+  - effective_from: 1938-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: presence
+        label: 180 days in the calendar year
+        type: threshold
+        at_least: 180

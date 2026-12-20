@@ -1,0 +1,34 @@
+id: ae
+name: United Arab Emirates
+kind: tax
+confidence: day_test
+summary: 183 days in a consecutive 12-month period, or 90 days if you are a UAE or GCC national or residence-permit holder with a permanent home or job in the UAE.
+territory: [AE]
+home_countries: [AE]
+sources:
+  - https://taxsummaries.pwc.com/United-Arab-Emirates/Individual/Residence
+  - https://uaelegislation.gov.ae/en/legislations/1574/download
+facts:
+  - id: ae_90_day_conditions
+    label: Are you a UAE/GCC national or UAE residence-permit holder with a permanent place of residence or employment in the UAE?
+    type: bool
+    default: false
+notes:
+  - Part days count. The UAE has no personal income tax; residency matters mainly for a Tax Residency Certificate under tax treaties.
+  - The 12-month window is approximated as 365 days.
+versions:
+  - effective_from: 2023-03-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: rolling_183
+        label: 183 days in a consecutive 12-month period
+        type: rolling
+        window_days: 365
+        at_least: 183
+      - id: rolling_90
+        label: 90 days in a consecutive 12-month period, with the extra conditions
+        type: rolling
+        window_days: 365
+        at_least: 90
+        applies_if: ae_90_day_conditions

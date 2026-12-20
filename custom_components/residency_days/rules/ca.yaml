@@ -1,0 +1,23 @@
+id: ca
+name: Canada
+kind: tax
+confidence: day_test
+summary: Sojourner rule - staying 183 days or more in a calendar year makes you a deemed resident for the whole year.
+territory: [CA]
+home_countries: [CA]
+sources:
+  - https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/deemed-residents.html
+  - https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-250.html
+notes:
+  - Each day or part of a day in Canada counts.
+  - Days commuting from the United States to work in Canada do not count; exclude them with the residency_days.exclude_days action.
+  - Factual residence (significant residential ties) is not day-based and is not assessed.
+versions:
+  - effective_from: 1985-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: sojourner
+        label: 183 days in the calendar year
+        type: threshold
+        at_least: 183

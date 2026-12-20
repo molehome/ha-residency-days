@@ -1,0 +1,252 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Track a person",
+        "description": "Counts the days this person spends in each country, using only their location in Home Assistant. Only country codes are stored, never coordinates. This is a record-keeping aid, not tax advice.",
+        "data": {
+          "person": "Person",
+          "source": "Location source (optional)",
+          "rules": "Jurisdictions to count"
+        },
+        "data_description": {
+          "person": "The person to track. One entry per person.",
+          "source": "Leave empty to use the person's own location. Or pick a Companion app geocoded location sensor (it reports the country and time zone directly) or a device tracker.",
+          "rules": "Tax residency rules and stay limits to evaluate. You can change this later."
+        }
+      }
+    },
+    "error": {
+      "person_not_found": "That person entity does not exist.",
+      "no_rules": "Pick at least one jurisdiction."
+    },
+    "abort": {
+      "already_configured": "This person is already being tracked."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Residency Days options",
+        "data": {
+          "rules": "Jurisdictions to count",
+          "source": "Location source (optional)",
+          "gap_hours": "Gap alert after"
+        },
+        "data_description": {
+          "gap_hours": "Raise a problem when no location has been recorded for this many hours."
+        }
+      },
+      "facts": {
+        "title": "About you",
+        "description": "Some rules depend on facts a location can't tell. Leave as unknown if unsure; results will say what is missing.\n\n{facts}",
+        "data": {
+          "ae_90_day_conditions": "Are you a UAE/GCC national or UAE residence-permit holder with a permanent place of residence or employment in the UAE?",
+          "ch_gainful_activity": "Do you work (or intend to work) in Switzerland during the stay?",
+          "uk_resident_prior_3_years": "Were you UK resident in any of the previous three tax years?",
+          "uk_ties": "How many UK ties do you have this tax year (family, accommodation, work, 90-day, country)? 0 to 5",
+          "in_visiting_citizen_or_pio": "Are you an Indian citizen or person of Indian origin visiting India (or a citizen who left India for employment abroad)?",
+          "in_visiting_high_income": "Are you a visiting citizen or person of Indian origin with Indian income over INR 15 lakh?",
+          "schengen_90_180_applies": "Does the 90/180-day limit apply to you (you are not an EU/EEA/Swiss citizen and have no Schengen residence permit or long-stay visa)?"
+        }
+      }
+    },
+    "error": {
+      "no_rules": "Pick at least one jurisdiction."
+    }
+  },
+  "selector": {
+    "tri_state": {
+      "options": {
+        "unknown": "Unknown",
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "exclusion_reason": {
+      "options": {
+        "transit": "Transit",
+        "force_majeure": "Force majeure / exceptional circumstances",
+        "medical": "Medical condition",
+        "commuting": "Commuting day",
+        "exempt": "Exempt individual",
+        "other": "Other"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_country": {
+        "name": "Current country"
+      },
+      "jurisdiction_days": {
+        "name": "{jurisdiction} days"
+      },
+      "stay_limit_used": {
+        "name": "{jurisdiction} days used"
+      },
+      "stay_limit_remaining": {
+        "name": "{jurisdiction} days remaining"
+      }
+    },
+    "binary_sensor": {
+      "location_gap": {
+        "name": "Location data gap"
+      }
+    }
+  },
+  "issues": {
+    "location_gap": {
+      "title": "No location recorded for {person}",
+      "description": "Residency Days has not recorded a location for {person} in over {hours} hours (source: {source}). Day counts may be incomplete. Check the phone is reporting location (data roaming abroad), or add the missing days with the residency_days.add_manual_days action."
+    }
+  },
+  "exceptions": {
+    "person_not_tracked": {
+      "message": "{person} is not tracked by Residency Days."
+    },
+    "end_before_start": {
+      "message": "The end date is before the start date."
+    },
+    "range_too_long": {
+      "message": "The date range is longer than 10 years."
+    },
+    "unknown_rule": {
+      "message": "Unknown jurisdiction: {rules}."
+    }
+  },
+  "services": {
+    "add_manual_days": {
+      "name": "Add manual days",
+      "description": "Record days in a country by hand, to backfill before tracking started or correct gaps. Whole days replace tracked data for those dates.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (defaults to the start date)."
+        },
+        "country": {
+          "name": "Country",
+          "description": "Two-letter ISO country code, e.g. IE."
+        },
+        "whole_day": {
+          "name": "Whole day",
+          "description": "The whole day (including midnight) was spent in this country."
+        },
+        "note": {
+          "name": "Note",
+          "description": "Optional note, e.g. the booking reference."
+        }
+      }
+    },
+    "remove_manual_days": {
+      "name": "Remove manual days",
+      "description": "Delete manually entered days.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (defaults to the start date)."
+        }
+      }
+    },
+    "exclude_days": {
+      "name": "Exclude days",
+      "description": "Mark days in a country as not counting, e.g. transit or exceptional circumstances.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (defaults to the start date)."
+        },
+        "country": {
+          "name": "Country",
+          "description": "Two-letter ISO country code, e.g. IE."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Why these days do not count."
+        }
+      }
+    },
+    "remove_exclusions": {
+      "name": "Remove exclusions",
+      "description": "Undo exclusions.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (defaults to the start date)."
+        },
+        "country": {
+          "name": "Country",
+          "description": "Only this country (all if empty)."
+        }
+      }
+    },
+    "export": {
+      "name": "Export days",
+      "description": "Return one row per date with the countries present, as data and CSV.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "start_date": {
+          "name": "Start date",
+          "description": "First day."
+        },
+        "end_date": {
+          "name": "End date",
+          "description": "Last day (defaults to the start date)."
+        }
+      }
+    },
+    "get_report": {
+      "name": "Get report",
+      "description": "Return the evaluation of each jurisdiction for the tax period containing a date, with tests, notes and sources.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The tracked person."
+        },
+        "date": {
+          "name": "Date",
+          "description": "Any date in the period to report on (defaults to today)."
+        },
+        "rules": {
+          "name": "Jurisdictions",
+          "description": "Rule ids such as gb, us, schengen (defaults to the configured ones)."
+        }
+      }
+    }
+  }
+}

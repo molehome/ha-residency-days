@@ -1,0 +1,45 @@
+id: in
+name: India
+kind: tax
+confidence: day_test
+summary: 182 days in the tax year (1 April to 31 March), or 60 days plus 365 days over the four previous years (120 days for visiting citizens and persons of Indian origin with Indian income over INR 15 lakh).
+territory: [IN]
+home_countries: [IN]
+sources:
+  - https://www.incometaxindia.gov.in/w/residential-status-in-india/residence-in-india-for-the-purpose-of-the-income-tax-act
+  - https://taxsummaries.pwc.com/india/individual/residence
+facts:
+  - id: in_visiting_citizen_or_pio
+    label: Are you an Indian citizen or person of Indian origin visiting India (or a citizen who left India for employment abroad)?
+    type: bool
+    default: false
+  - id: in_visiting_high_income
+    label: Are you a visiting citizen or person of Indian origin with Indian income over INR 15 lakh?
+    type: bool
+    default: false
+notes:
+  - Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter reading).
+  - Meeting the 120-day rule makes you "resident but not ordinarily resident". The deemed-resident rule for citizens not taxed elsewhere is not day-based and is not assessed.
+versions:
+  - effective_from: 2020-04-01
+    day_definition: any_part
+    period: {type: fiscal_year, start: "04-01"}
+    tests:
+      - id: day_182
+        label: 182 days in the tax year
+        type: threshold
+        at_least: 182
+      - id: day_60_365
+        label: 60 days this year and 365 days over the previous four years
+        type: lookback
+        weights: [0, 1, 1, 1, 1]
+        at_least: 365
+        current_at_least: 60
+        unless: in_visiting_citizen_or_pio
+      - id: day_120_365
+        label: 120 days this year and 365 days over the previous four years (visiting, high income)
+        type: lookback
+        weights: [0, 1, 1, 1, 1]
+        at_least: 365
+        current_at_least: 120
+        applies_if: in_visiting_high_income

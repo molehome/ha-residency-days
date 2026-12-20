@@ -1,0 +1,296 @@
+"""Home Assistant integration tests."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+
+from custom_components.residency_days import geo
+from custom_components.residency_days.const import (
+    CONF_FACTS,
+    CONF_GAP_HOURS,
+    CONF_PERSON,
+    CONF_RULES,
+    DOMAIN,
+)
+
+DUBLIN = {"latitude": 53.3498, "longitude": -6.2603, "gps_accuracy": 20}
+LONDON = {"latitude": 51.5074, "longitude": -0.1278, "gps_accuracy": 20}
+PERSON = "person.alex"
+
+
+def test_geo_lookup() -> None:
+    assert geo.country_at(53.3498, -6.2603) == "IE"
+    assert geo.country_at(51.5074, -0.1278) == "GB"
+    assert geo.country_at(54.597, -5.930) == "GB"  # Belfast
+    assert geo.country_at(40.7128, -74.006) == "US"
+    assert geo.country_at(46.2044, 6.1432) == "CH"  # Geneva
+    assert geo.country_at(48.8566, 2.3522) == "FR"
+    assert geo.country_at(1.2903, 103.8519) == "SG"
+    assert geo.country_at(31.2304, 121.4737) == "CN"
+    assert geo.country_at(22.3193, 114.1694) == "HK"
+    assert geo.country_at(0.0, -30.0) is None  # mid-Atlantic
+    assert geo.timezone_for("US", 34.05, -118.24) == "America/Los_Angeles"
+    assert geo.timezone_for("IE") == "Europe/Dublin"
+
+
+async def _setup(hass: HomeAssistant, attrs: dict, rules: list[str], facts: dict | None = None) -> MockConfigEntry:
+    hass.config.country = "IE"
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex", **attrs})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Alex",
+        unique_id=PERSON,
+        data={CONF_PERSON: PERSON},
+        options={CONF_RULES: rules, CONF_GAP_HOURS: 26, CONF_FACTS: facts or {}},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_config_flow(hass: HomeAssistant) -> None:
+    hass.config.country = "GB"
+    hass.states.async_set(PERSON, "home", {"friendly_name": "Alex"})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.FORM
+    schema_defaults = {
+        str(k): k.default() for k in result["data_schema"].schema if hasattr(k, "default") and callable(k.default)
+    }
+    assert schema_defaults[CONF_RULES] == ["gb", "schengen"]
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PERSON: PERSON, CONF_RULES: ["gb", "us"]}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Alex"
+    assert result["options"][CONF_RULES] == ["gb", "us"]
+    await hass.async_block_till_done()
+
+    # duplicate person aborts
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PERSON: PERSON, CONF_RULES: ["gb"]}
+    )
+    assert result["type"] is FlowResultType.ABORT
+
+
+async def test_config_flow_errors(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_PERSON: "person.ghost", CONF_RULES: ["gb"]}
+    )
+    assert result["errors"] == {CONF_PERSON: "person_not_found"}
+
+
+async def test_entities_and_counting(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, DUBLIN, ["ie", "schengen"])
+    ent = er.async_get(hass)
+    country = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_current_country")
+    ie_days = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_days_ie")
+    sch_used = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_schengen_used")
+    sch_left = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_schengen_remaining")
+    gap = ent.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_location_gap")
+    assert hass.states.get(country).state == "IE"
+    assert hass.states.get(country).attributes["country_name"] == "Ireland"
+    state = hass.states.get(ie_days)
+    assert state.state == "1"
+    assert state.attributes["status"] == "below_threshold"
+    assert state.attributes["threshold_days"] == 183
+    assert hass.states.get(sch_used).state == "0"
+    assert hass.states.get(sch_left).state == "90"
+    assert hass.states.get(gap).state == "off"
+
+    # backfill 200 days and the threshold is met
+    today = date.today()
+    start = date(today.year, 1, 1)
+    await hass.services.async_call(
+        DOMAIN,
+        "add_manual_days",
+        {CONF_PERSON: PERSON, "start_date": start, "end_date": start + timedelta(days=199), "country": "ie"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get(ie_days)
+    assert int(state.state) >= 200
+    assert state.attributes["status"] == "threshold_met"
+
+    # exclusions remove days
+    await hass.services.async_call(
+        DOMAIN,
+        "exclude_days",
+        {
+            CONF_PERSON: PERSON,
+            "start_date": start,
+            "end_date": start + timedelta(days=9),
+            "country": "IE",
+            "reason": "transit",
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert int(hass.states.get(ie_days).state) == int(state.state) - 10
+
+    report = await hass.services.async_call(
+        DOMAIN, "get_report", {CONF_PERSON: PERSON}, blocking=True, return_response=True
+    )
+    assert {r["rule_id"] for r in report["results"]} == {"ie", "schengen"}
+    assert report["results"][0]["sources"]
+
+    export = await hass.services.async_call(
+        DOMAIN,
+        "export",
+        {CONF_PERSON: PERSON, "start_date": start, "end_date": start + timedelta(days=2)},
+        blocking=True,
+        return_response=True,
+    )
+    assert len(export["days"]) == 3
+    assert export["csv"].splitlines()[0].startswith("date,countries")
+    assert export["days"][0]["excluded"] == {"IE": "transit"}
+
+    await hass.services.async_call(
+        DOMAIN,
+        "remove_exclusions",
+        {CONF_PERSON: PERSON, "start_date": start, "end_date": start + timedelta(days=9)},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        "remove_manual_days",
+        {CONF_PERSON: PERSON, "start_date": start, "end_date": start + timedelta(days=199)},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert hass.states.get(ie_days).attributes["status"] == "below_threshold"
+
+
+async def test_service_validation(hass: HomeAssistant) -> None:
+    await _setup(hass, DUBLIN, ["ie"])
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "export",
+            {CONF_PERSON: "person.nobody", "start_date": date(2025, 1, 1)},
+            blocking=True,
+            return_response=True,
+        )
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN,
+            "export",
+            {CONF_PERSON: PERSON, "start_date": date(2025, 1, 2), "end_date": date(2025, 1, 1)},
+            blocking=True,
+            return_response=True,
+        )
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "get_report", {CONF_PERSON: PERSON, "rules": ["xx"]}, blocking=True, return_response=True
+        )
+
+
+async def test_country_change_recorded(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, DUBLIN, ["ie", "gb"])
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex", **LONDON})
+    await hass.async_block_till_done()
+    await hass.async_block_till_done()
+    coord = entry.runtime_data
+    assert coord.data.country == "GB"
+    n = await hass.async_add_executor_job(coord.store.count_observations, PERSON)
+    assert n == 2
+    # a GPS jitter in the same country does not add a row
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex", **LONDON, "latitude": 51.51})
+    await hass.async_block_till_done()
+    assert await hass.async_add_executor_job(coord.store.count_observations, PERSON) == 2
+
+
+async def test_geocoded_sensor_source(hass: HomeAssistant) -> None:
+    hass.states.async_set(
+        "sensor.phone_geocoded_location",
+        "Somewhere",
+        {"ISO Country Code": "pt", "Time Zone": "Europe/Lisbon"},
+    )
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex"})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Alex",
+        unique_id=PERSON,
+        data={CONF_PERSON: PERSON, "source": "sensor.phone_geocoded_location"},
+        options={CONF_RULES: ["pt"], CONF_GAP_HOURS: 26, CONF_FACTS: {}},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data.country == "PT"
+    last = await hass.async_add_executor_job(entry.runtime_data.store.last_observation, PERSON)
+    assert last[0].tz == "Europe/Lisbon"
+    assert last[1] == "geocoded_sensor"
+
+
+async def test_gap_raises_issue(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    # the phone stops reporting a usable location
+    hass.states.async_set(PERSON, "unknown", {"friendly_name": "Alex"})
+    freezer.tick(timedelta(hours=30))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    gap = er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_location_gap")
+    assert hass.states.get(gap).state == "on"
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"location_gap_{entry.entry_id}")
+    assert issue is not None
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex", **DUBLIN})
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(gap).state == "off"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"location_gap_{entry.entry_id}") is None
+
+
+async def test_options_flow_with_facts(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, LONDON, ["gb"])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_RULES: ["gb", "schengen"], CONF_GAP_HOURS: 48}
+    )
+    assert result["step_id"] == "facts"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"uk_resident_prior_3_years": "yes", "uk_ties": 2, "schengen_90_180_applies": "no"},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options[CONF_FACTS] == {
+        "uk_resident_prior_3_years": True,
+        "uk_ties": 2,
+        "schengen_90_180_applies": False,
+    }
+    assert entry.options[CONF_GAP_HOURS] == 48
+    ent = er.async_get(hass)
+    used = ent.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_schengen_used")
+    assert hass.states.get(used).state == "unavailable"  # not applicable to this person
+
+
+async def test_diagnostics_has_no_locations(hass: HomeAssistant) -> None:
+    from custom_components.residency_days.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["observations_stored"] == 1
+    text = str(diag)
+    assert "53.3" not in text and "latitude" not in text
+
+
+async def test_unload(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, DUBLIN, ["ie"])
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.NOT_LOADED

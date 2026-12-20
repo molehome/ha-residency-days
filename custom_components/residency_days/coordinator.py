@@ -1,0 +1,273 @@
+"""Sampling and recalculation for one tracked person."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+import logging
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE, STATE_HOME
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
+
+from . import geo
+from .const import (
+    ATTR_COUNTRY_KEYS,
+    ATTR_TZ_KEYS,
+    CONF_FACTS,
+    CONF_GAP_HOURS,
+    CONF_PERSON,
+    CONF_RULES,
+    CONF_SOURCE,
+    DEFAULT_GAP_HOURS,
+    DOMAIN,
+    MAX_GAP_HOURS,
+    MAX_GPS_ACCURACY_M,
+    MIN_RECORD_SPACING_MINUTES,
+    SAMPLE_INTERVAL_MINUTES,
+)
+from .engine.evaluate import Evaluator, RuleResult
+from .engine.rules import Rule
+from .engine.timeline import DayRecord, Observation, build_days
+from .store import Store
+
+_LOGGER = logging.getLogger(__name__)
+
+
+@dataclass(slots=True)
+class PersonData:
+    """What the entities read."""
+
+    country: str | None
+    country_since: datetime | None
+    last_seen: datetime | None
+    source: str | None
+    gap: bool
+    today: date
+    results: dict[str, RuleResult] = field(default_factory=dict)
+    tracking_start: date | None = None
+
+
+def _attr(state: State, keys: tuple[str, ...]) -> Any:
+    lowered = {str(k).lower().replace("_", " "): v for k, v in state.attributes.items()}
+    for key in keys:
+        value = lowered.get(key.replace("_", " "))
+        if value not in (None, "", "unknown"):
+            return value
+    return None
+
+
+def read_location(hass: HomeAssistant, state: State | None) -> tuple[str | None, str | None, str] | None:
+    """(country, tz, how) for the current state of a source entity, or None if unknown.
+
+    Blocking (geocoding); call from an executor.
+    """
+    if state is None:
+        return None
+    code = _attr(state, ATTR_COUNTRY_KEYS)
+    if isinstance(code, str) and len(code.strip()) == 2:
+        country = code.strip().upper()
+        tz = _attr(state, ATTR_TZ_KEYS)
+        lat = state.attributes.get(ATTR_LATITUDE)
+        lon = state.attributes.get(ATTR_LONGITUDE)
+        return country, tz if isinstance(tz, str) else geo.timezone_for(country, lat, lon), "geocoded_sensor"
+    lat = state.attributes.get(ATTR_LATITUDE)
+    lon = state.attributes.get(ATTR_LONGITUDE)
+    acc = state.attributes.get("gps_accuracy")
+    if isinstance(lat, (int, float)) and isinstance(lon, (int, float)):
+        if isinstance(acc, (int, float)) and acc > MAX_GPS_ACCURACY_M:
+            return None
+        country = geo.country_at(float(lat), float(lon))
+        return country, geo.timezone_for(country, float(lat), float(lon)), "gps"
+    if state.state == STATE_HOME:
+        country = geo.country_at(hass.config.latitude, hass.config.longitude)
+        return country, hass.config.time_zone, "home_zone"
+    return None
+
+
+class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
+    """Samples one person's location and evaluates the selected rules."""
+
+    config_entry: ConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, store: Store, rules: dict[str, Rule]) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} {entry.data[CONF_PERSON]}",
+            update_interval=timedelta(minutes=SAMPLE_INTERVAL_MINUTES),
+        )
+        self.store = store
+        self.all_rules = rules
+        self.person: str = entry.data[CONF_PERSON]
+        self._unsub_state: Any = None
+
+    # -- configuration ------------------------------------------------------
+
+    @property
+    def source_entity(self) -> str:
+        if CONF_SOURCE in self.config_entry.options:
+            return self.config_entry.options[CONF_SOURCE] or self.person
+        return self.config_entry.data.get(CONF_SOURCE) or self.person
+
+    @property
+    def rule_ids(self) -> list[str]:
+        ids = self.config_entry.options.get(CONF_RULES, self.config_entry.data.get(CONF_RULES, []))
+        return [r for r in ids if r in self.all_rules]
+
+    @property
+    def rules(self) -> list[Rule]:
+        return [self.all_rules[r] for r in self.rule_ids]
+
+    @property
+    def facts(self) -> dict[str, Any]:
+        return dict(self.config_entry.options.get(CONF_FACTS, {}))
+
+    @property
+    def gap_hours(self) -> float:
+        return float(self.config_entry.options.get(CONF_GAP_HOURS, DEFAULT_GAP_HOURS))
+
+    @property
+    def person_name(self) -> str:
+        state = self.hass.states.get(self.person)
+        if state and state.name:
+            return state.name
+        return self.person.split(".", 1)[-1].replace("_", " ").title()
+
+    # -- lifecycle ----------------------------------------------------------
+
+    @callback
+    def async_start(self) -> None:
+        self._unsub_state = async_track_state_change_event(self.hass, [self.source_entity], self._async_source_changed)
+
+    @callback
+    def async_stop(self) -> None:
+        if self._unsub_state:
+            self._unsub_state()
+            self._unsub_state = None
+
+    async def _async_source_changed(self, event: Event[EventStateChangedData]) -> None:
+        changed = await self.async_sample(only_if_changed=True)
+        if changed:
+            await self.async_request_refresh()
+
+    # -- sampling -----------------------------------------------------------
+
+    def _sample_blocking(self, state: State | None, now: datetime, only_if_changed: bool) -> bool:
+        loc = read_location(self.hass, state)
+        if loc is None:
+            return False
+        country, tz, how = loc
+        last = self.store.last_observation(self.person)
+        if last is not None:
+            ob, _ = last
+            recent = now - ob.ts < timedelta(minutes=MIN_RECORD_SPACING_MINUTES)
+            if ob.country == country and (recent or only_if_changed):
+                return False
+        self.store.add_observation(self.person, Observation(now, country, tz), how)
+        return last is None or last[0].country != country
+
+    async def async_sample(self, only_if_changed: bool = False) -> bool:
+        """Record the current location. Returns True if the country changed."""
+        state = self.hass.states.get(self.source_entity)
+        now = dt_util.utcnow()
+        return await self.hass.async_add_executor_job(self._sample_blocking, state, now, only_if_changed)
+
+    # -- evaluation ---------------------------------------------------------
+
+    def build(self, now: datetime) -> tuple[dict[date, DayRecord], date, date | None, Observation | None, str | None]:
+        """Blocking: load everything for this person and build day records."""
+        obs = self.store.observations(self.person)
+        manual = self.store.manual_days(self.person)
+        excl = self.store.exclusions(self.person)
+        default_tz = ZoneInfo(self.hass.config.time_zone)
+        days = build_days(obs, now, manual, excl, max_gap=timedelta(hours=MAX_GAP_HOURS), default_tz=default_tz)
+        last = obs[-1] if obs else None
+        local_tz = default_tz
+        if last and last.tz:
+            try:
+                local_tz = ZoneInfo(last.tz)
+            except (ValueError, KeyError):
+                local_tz = default_tz
+        today = now.astimezone(local_tz).date()
+        starts = [o.ts.astimezone(local_tz).date() for o in obs[:1]] + [m.day for m in manual]
+        tracking_start = min(starts) if starts else None
+        last_source = self.store.last_observation(self.person)
+        return days, today, tracking_start, last, last_source[1] if last_source else None
+
+    def _evaluate_blocking(self, now: datetime) -> PersonData:
+        days, today, tracking_start, last, source = self.build(now)
+        evaluator = Evaluator(days, today, self.facts, tracking_start)
+        results = {rule.id: evaluator.evaluate(rule) for rule in self.rules}
+        country_since = None
+        if last is not None:
+            for ob in reversed(self.store.observations(self.person, now - timedelta(days=400))):
+                if ob.country != last.country:
+                    break
+                country_since = ob.ts
+        gap = last is None or (now - last.ts) > timedelta(hours=self.gap_hours)
+        return PersonData(
+            country=last.country if last else None,
+            country_since=country_since,
+            last_seen=last.ts if last else None,
+            source=source,
+            gap=gap,
+            today=today,
+            results=results,
+            tracking_start=tracking_start,
+        )
+
+    async def _async_update_data(self) -> PersonData:
+        await self.async_sample()
+        now = dt_util.utcnow()
+        data = await self.hass.async_add_executor_job(self._evaluate_blocking, now)
+        self._update_issue(data)
+        return data
+
+    @callback
+    def _update_issue(self, data: PersonData) -> None:
+        issue_id = f"location_gap_{self.config_entry.entry_id}"
+        if data.gap:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="location_gap",
+                translation_placeholders={
+                    "person": self.person_name,
+                    "hours": str(int(self.gap_hours)),
+                    "source": self.source_entity,
+                },
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+
+    def days_for_export(self, start: date, end: date) -> list[dict[str, Any]]:
+        """Blocking: one row per date for the export action."""
+        days, _, _, _, _ = self.build(dt_util.utcnow())
+        rows = []
+        d = start
+        while d <= end:
+            rec = days.get(d)
+            rows.append(
+                {
+                    "date": d.isoformat(),
+                    "countries": sorted(rec.any_part) if rec else [],
+                    "midnight": rec.midnight if rec else None,
+                    "full_day": rec.full_day if rec else None,
+                    "complete": rec.complete if rec else False,
+                    "manual": rec.manual if rec else False,
+                    "excluded": dict(rec.excluded) if rec else {},
+                }
+            )
+            d += timedelta(days=1)
+        return rows
