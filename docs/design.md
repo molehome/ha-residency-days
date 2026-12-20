@@ -99,7 +99,7 @@ Statuses: `threshold_met`, `below_threshold`, `needs_facts`, `indicative`, `resi
 
 ## Entities and actions
 
-Per person: current country, countries this year, one days sensor per tax rule, used/remaining sensors per stay limit, and a location-gap binary sensor. Actions are admin-only: `add_manual_days`, `remove_manual_days`, `exclude_days`, `remove_exclusions`, `export`, `get_report`, `delete_history`.
+Per person: current country, countries this year, one days sensor per tax rule, used/remaining sensors per stay limit, and a location-gap binary sensor. Icons come from `icons.json`, keyed by translation key. The current-country state is the ISO code, so automations can compare it reliably; the name is an attribute. Actions are admin-only: `add_manual_days`, `remove_manual_days`, `exclude_days`, `remove_exclusions`, `export`, `get_report`, `delete_history`.
 
 ## Documentation that is generated
 

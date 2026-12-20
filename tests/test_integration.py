@@ -352,11 +352,13 @@ async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
     by_country = Template(markdowns[0], hass).async_render(parse_result=False)
     assert "| Ireland | 1 |" in by_country
     tests = Template(markdowns[1], hass).async_render(parse_result=False)
-    assert "**Ireland**: 1 days in" in tests
+    assert "**Ireland**: 1 day in" in tests
     assert "below threshold (182 to go)" in tests
     for c in card["cards"]:
         for e in c.get("entities", []):
             assert e["entity"].startswith(("sensor.alex_residency_", "binary_sensor.alex_residency_"))
+            if e.get("type") == "attribute":
+                assert hass.states.get(e["entity"]).attributes.get(e["attribute"]), e
     for eid in (
         "sensor.alex_residency_current_country",
         "sensor.alex_residency_countries_this_year",

@@ -6,13 +6,17 @@ It runs entirely inside Home Assistant. Location is looked up offline from bundl
 
 > **Not tax or legal advice.** This is a record-keeping aid. Residency usually depends on more than a day count (homes, ties, intentions, treaties). Check anything that matters with a qualified adviser.
 
+![Example Residency Days dashboard showing current country, days by country and residency test results](https://raw.githubusercontent.com/molehome/ha-residency-days/main/docs/images/dashboard.png)
+
+*The example dashboard from [`docs/dashboard.yaml`](docs/dashboard.yaml), with demo data for a made-up person.*
+
 ## What you get
 
 For each tracked person:
 
 | Entity | What it shows |
 |---|---|
-| `sensor.<person>_residency_current_country` | ISO code of the country they are in now |
+| `sensor.<person>_residency_current_country` | ISO code of the country they are in now (the full name is in the `country_name` attribute) |
 | `sensor.<person>_residency_countries_this_year` | Number of countries visited this calendar year; days per country as attributes |
 | `sensor.<person>_residency_<jurisdiction>_days` | Days counted in the current tax period, with the status of each test as attributes |
 | `sensor.<person>_residency_schengen_area_90_180_days_used` / `_remaining` | Days used and left in the rolling 180-day window |
