@@ -49,7 +49,7 @@ facts:
 notes:
   - The day you enter and the day you leave both count.
   - Monaco, San Marino and Vatican City are not members but have open borders with the area, so days there are counted as inside it.
-  - Cyprus and Ireland are not in the Schengen area. Cyprus is expected to join; this file will get a new member entry when it does.
+  - Cyprus and Ireland are not in the Schengen area. On 1 December 2026 the European Commission concluded that Cyprus meets the conditions to join; the Council must still decide unanimously, and 1 July 2027 has been reported as the target. This file will get a new member entry, with its date, once the decision is made.
   - Days spent under a national long-stay visa or residence permit of a Schengen state do not count; exclude them with the residency_days.exclude_days action.
 versions:
   - effective_from: 2013-10-18

@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE, STATE_HOME
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
@@ -36,6 +36,8 @@ from .const import (
     MAX_GPS_ACCURACY_M,
     MIN_RECORD_SPACING_MINUTES,
     SAMPLE_INTERVAL_MINUTES,
+    STALE_AWAY_HOURS,
+    STALE_HOME_HOURS,
 )
 from .engine.evaluate import Evaluator, RuleResult
 from .engine.facts import derive_facts, merge_facts, rules_for_country
@@ -56,6 +58,8 @@ class PersonData:
     source: str | None
     gap: bool
     today: date
+    source_stale: bool = False
+    last_heard: datetime | None = None
     results: dict[str, RuleResult] = field(default_factory=dict)
     tracking_start: date | None = None
     country_days: dict[str, int] = field(default_factory=dict)
@@ -70,6 +74,41 @@ def _attr(state: State, keys: tuple[str, ...]) -> Any:
     return None
 
 
+def _valid_zone(tz: Any) -> bool:
+    if not isinstance(tz, str) or not tz or tz.lower() == "null":
+        return False
+    try:
+        ZoneInfo(tz)
+    except (ValueError, KeyError):
+        return False
+    return True
+
+
+def last_heard(hass: HomeAssistant, state: State | None) -> datetime | None:
+    """When the source's phone was last heard from.
+
+    The newest report from the source, its active device tracker, or any other entity on that tracker's device
+    (a battery sensor, say), so a phone sitting still in a hotel isn't mistaken for a silent one.
+    """
+    if state is None:
+        return None
+    times = [state.last_reported]
+    trackers = [state.entity_id] if state.domain == "device_tracker" else []
+    if isinstance(src := state.attributes.get("source"), str):
+        trackers.append(src)
+    ent_reg = er.async_get(hass)
+    for entity_id in trackers:
+        if (tracked := hass.states.get(entity_id)) is not None:
+            times.append(tracked.last_reported)
+        entry = ent_reg.async_get(entity_id)
+        if entry is None or entry.device_id is None:
+            continue
+        for other in er.async_entries_for_device(ent_reg, entry.device_id):
+            if (other_state := hass.states.get(other.entity_id)) is not None:
+                times.append(other_state.last_reported)
+    return max(times)
+
+
 def read_location(hass: HomeAssistant, state: State | None) -> tuple[str | None, str | None, str] | None:
     """(country, tz, how) for the current state of a source entity, or None if unknown.
 
@@ -78,9 +117,11 @@ def read_location(hass: HomeAssistant, state: State | None) -> tuple[str | None,
     if state is None:
         return None
     code = _attr(state, ATTR_COUNTRY_KEYS)
-    if isinstance(code, str) and len(code.strip()) == 2:
+    if isinstance(code, str) and len(code.strip()) == 2 and code.strip().isalpha():
         country = code.strip().upper()
         tz = _attr(state, ATTR_TZ_KEYS)
+        if not _valid_zone(tz):  # Android sends the literal string "null" for missing values
+            tz = None
         lat = state.attributes.get(ATTR_LATITUDE)
         lon = state.attributes.get(ATTR_LONGITUDE)
         return country, tz if isinstance(tz, str) else geo.timezone_for(country, lat, lon), "geocoded_sensor"
@@ -116,6 +157,8 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         self.person: str = entry.data[CONF_PERSON]
         self._unsub_state: Any = None
         self._last_change_check: datetime | None = None
+        self.source_stale = False
+        self.last_heard: datetime | None = None
 
     # -- configuration ------------------------------------------------------
 
@@ -204,6 +247,12 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         """Record the current location. Returns True if the country changed."""
         state = self.hass.states.get(self.source_entity)
         now = dt_util.utcnow()
+        self.last_heard = last_heard(self.hass, state)
+        limit = STALE_HOME_HOURS if state is not None and state.state == STATE_HOME else STALE_AWAY_HOURS
+        self.source_stale = self.last_heard is not None and now - self.last_heard > timedelta(hours=limit)
+        if self.source_stale:
+            # A phone abroad with no data keeps showing the last country it reported. Don't record it again.
+            return False
         return await self.hass.async_add_executor_job(self._sample_blocking, state, now, only_if_changed)
 
     # -- evaluation ---------------------------------------------------------
@@ -238,7 +287,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
                 if ob.country != last.country:
                     break
                 country_since = ob.ts
-        gap = last is None or (now - last.ts) > timedelta(hours=self.gap_hours)
+        gap = last is None or (now - last.ts) > timedelta(hours=self.gap_hours) or self.source_stale
         country_days: dict[str, int] = {}
         for d, rec in days.items():
             if d.year == today.year and d <= today:
@@ -252,6 +301,8 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
             source=source,
             gap=gap,
             today=today,
+            source_stale=self.source_stale,
+            last_heard=self.last_heard,
             results=results,
             tracking_start=tracking_start,
             country_days=dict(sorted(country_days.items(), key=lambda kv: (-kv[1], kv[0]))),
@@ -279,6 +330,9 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
                     "person": self.person_name,
                     "hours": str(int(self.gap_hours)),
                     "source": self.source_entity,
+                    "last_heard": dt_util.as_local(data.last_heard).strftime("%Y-%m-%d %H:%M")
+                    if data.last_heard
+                    else "never",
                 },
             )
         else:

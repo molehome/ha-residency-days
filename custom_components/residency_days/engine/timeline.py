@@ -20,7 +20,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-DEFAULT_MAX_GAP = timedelta(hours=36)
+DEFAULT_MAX_GAP = timedelta(hours=12)
+# How long the last reading is assumed to hold before "now" (sampling is hourly).
+TAIL_HOLD = timedelta(hours=2)
+# A reading taken just before moving to another country only proves presence at that moment.
+POINT_HOLD = timedelta(minutes=1)
 UTC_ZONE = ZoneInfo("UTC")
 
 
@@ -111,9 +115,19 @@ def build_segments(
     segs: list[_Segment] = []
     for i, ob in enumerate(obs):
         start = ob.ts.astimezone(UTC)
-        hard_end = start + max_gap
-        nxt = obs[i + 1].ts.astimezone(UTC) if i + 1 < len(obs) else now.astimezone(UTC)
-        end = min(nxt, hard_end)
+        if i + 1 < len(obs):
+            nxt_ob = obs[i + 1]
+            nxt = nxt_ob.ts.astimezone(UTC)
+            if nxt_ob.country == ob.country and nxt - start <= max_gap:
+                # Same country either side of a short gap (phone asleep, HA restarting): it held.
+                end = nxt
+            else:
+                # Moved country, or silent too long: we only know where they were at the reading.
+                # The rest of the gap is unknown (in transit), so e.g. a midnight spent in the air
+                # counts for no country, and a landing day doesn't count for the country left.
+                end = min(nxt, start + POINT_HOLD)
+        else:
+            end = min(now.astimezone(UTC), start + TAIL_HOLD)
         if end <= start:
             continue
         segs.append(_Segment(start, end, ob.country, _zone(ob.tz, default_tz)))
@@ -144,6 +158,9 @@ def build_days(
             continue
         first = seg.start.astimezone(seg.tz).date()
         last = (seg.end - timedelta(microseconds=1)).astimezone(seg.tz).date()
+        if _local_midnight(first, seg.tz) == seg.start:
+            # A reading exactly at midnight: that midnight ends the previous day.
+            rec(first - timedelta(days=1)).midnight = seg.country
         d = first
         while d <= last:
             rec(d).any_part.add(seg.country)

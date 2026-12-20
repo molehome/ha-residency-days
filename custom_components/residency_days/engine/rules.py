@@ -67,6 +67,8 @@ class Rule:
     last_reviewed: date | None = None
     verification: str = "secondary"
     resident_if: tuple[str, ...] = ()
+    # Optional extra count of full days outside the territory in a rolling window (e.g. the US FEIE test).
+    outside: dict | None = None
 
     def territory_on(self, d: date) -> frozenset[str]:
         return frozenset(m.country for m in self.territory if m.active(d))
@@ -168,6 +170,17 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
         if not (item.startswith("citizen:") and len(item) == 10) and item not in fact_ids:
             raise RuleError(f"{source}: resident_if entry {item!r} is neither citizen:XX nor a fact")
 
+    outside = raw.get("full_days_outside")
+    if outside is not None:
+        if not (
+            isinstance(outside, dict)
+            and isinstance(outside.get("window_days"), int)
+            and isinstance(outside.get("at_least"), int)
+            and isinstance(outside.get("label"), str)
+            and str(outside.get("source", "")).startswith("https://")
+        ):
+            raise RuleError(f"{source}: full_days_outside needs window_days, at_least, label and an https source")
+
     territory = []
     for t in raw.get("territory", []):
         if isinstance(t, str):
@@ -222,6 +235,7 @@ def parse_rule(raw: dict, source: str = "<rule>") -> Rule:
         last_reviewed=last_reviewed,
         verification=raw["verification"],
         resident_if=resident_if,
+        outside=outside,
     )
 
 

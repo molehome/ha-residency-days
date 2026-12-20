@@ -4,6 +4,10 @@ Use this to fill in your history from before you installed Residency Days, and t
 
 You can run them from **Developer tools → Actions** (choose the action, fill in the form, press **Perform action**). For many entries at once, put them in a script (see the end of this page).
 
+## Dates are local
+
+Use the calendar date **where you were**, not UK or UTC time. Booking emails usually show local times, but calendar feeds (TripIt, for example) often use UTC, so an evening departure from the US west coast can appear a day late.
+
 ## The three rules
 
 1. **A whole day means where you slept.** `whole_day: true` (the default) says you were in that country at midnight. Use it for every normal day and every night of a trip.

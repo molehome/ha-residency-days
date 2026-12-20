@@ -47,7 +47,10 @@ The engine has no Home Assistant imports, so it is tested on its own.
 
 ## Sampling and the timeline
 
-- Each observation is assumed to hold until the next one, for at most 36 hours. After that the time is unknown, and dates not fully covered are reported as `incomplete_days`.
+- An observation holds until the next one only if the next is in the same country and at most 12 hours later (`MAX_GAP_HOURS`). Otherwise it holds for one minute (it proves presence at that moment) and the rest of the gap has no country: a cross-country gap is time in transit. So an overnight flight's midnight has no midnight country, and the landing day does not count for the departure country. The last observation holds for at most 2 hours towards now.
+- A reading exactly at midnight counts as the midnight that ends the previous day.
+- Staleness: before recording, the coordinator finds when the phone was last heard from (the newest `last_reported` of the source, its active device tracker, and every entity on that tracker's device, such as a battery sensor). Beyond 12 hours away or 24 at home, nothing is recorded and the gap sensor turns on (`source_stale`).
+- Day records with a known location but no midnight country are reported as `transit_midnights` for midnight rules.
 - A new observation is written when the country changes, otherwise at most every 55 minutes, so a day normally has about 24 rows.
 - Dates are local dates in the time zone where the person was, so "midnight" means local midnight.
 - Manual days (`add_manual_days`) mark a whole day in a country and replace tracked data for that date. Exclusions (`exclude_days`) remove a country from a date for every rule.
@@ -118,3 +121,11 @@ Per person: current country, countries this year, one days sensor per tax rule, 
 ### Manual days
 
 A manual whole day sets the day's countries, midnight country and full-day country, and marks the day complete. The latest whole-day entry for a date replaces earlier whole-day entries for other countries (the store deletes them), so the result never depends on row order. Part-day entries only add a country, and are applied after whole days so a travel day keeps both countries. `remove_manual_days` removes every manual entry on the dates given.
+
+### Full days outside a territory
+
+A rule can declare `full_days_outside` (window, threshold, label, source). The US rule uses it for the foreign earned income exclusion's physical presence test: complete days in the last 365 with no time in the US. A day with a gap in the record is not complete, which matches the IRS position that time over international waters does not count.
+
+### Points to check
+
+Every result carries `points_to_check` (in `get_report`): days before tracking with nothing entered, days with gaps, midnights in transit, days entered by hand, deemed days, unanswered questions, and missing history in the full-days-outside window.
