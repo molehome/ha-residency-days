@@ -107,10 +107,10 @@ cards:
       {%- if a.get('transit_midnights') %}. {{ a.transit_midnights }} midnight{{ 's' if a.transit_midnights != 1 }} in transit{% endif %}
       {%- for m in a.get('moves', []) %}. {{ 'Arrived' if m.direction == 'arrived' else 'Left' }} {{ m.date }} ({{ m.days_before }} before, {{ m.days_after }} after){% endfor %}
       {%- if a.untracked_days %}. {{ days(a.untracked_days) }} missing{% endif %}
+      {%- if a.get('manual_days') %}. {{ days(a.manual_days) }} entered by hand{% endif %}
       {%- if a.get('part_year') %}
 
       *{{ a.part_year.summary }}*{% endif %}
-      {%- if a.get('manual_days') %}. {{ days(a.manual_days) }} entered by hand{% endif %}
 
       {{ a.period_start }} to {{ a.period_end }}
 
