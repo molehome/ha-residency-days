@@ -20,6 +20,8 @@ For each tracked person:
 | `sensor.<person>_residency_countries_this_year` | Number of countries visited this calendar year; days per country as attributes |
 | `sensor.<person>_residency_<jurisdiction>_days` | Days counted in the current tax period, with the status of each test as attributes |
 | `sensor.<person>_residency_schengen_area_90_180_days_used` / `_remaining` | Days used and left in the rolling 180-day window |
+| `select.<person>_residency_look_back_jurisdiction` / `_look_back_year` | Pickers: choose a jurisdiction and a tax year (by the year it starts) |
+| `sensor.<person>_residency_look_back_days` | Days and test results for the picked jurisdiction and year, with days per country for that period |
 | `binary_sensor.<person>_residency_location_data_gap` | On when no location has been recorded for too long (also raises a Repairs issue) |
 
 Each days sensor carries attributes such as `status` (`threshold_met`, `below_threshold`, `incomplete_history`, `needs_facts`, `indicative`, `resident_by_status`), `threshold_days`, `days_to_threshold` (shown only while the test isn't yet met), `untracked_days`, `transit_midnights` (midnight rules), `full_days_outside` (US), `period_start`, `period_end`, `day_definition`, `incomplete_days`, the individual `tests`, and the `sources` the rule is based on.
@@ -81,7 +83,7 @@ If the phone stops reporting (no data roaming abroad is the usual cause), it kee
 
 ## Example dashboard
 
-[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status in plain words (with a countdown only while a test is still open) and the Schengen allowance, plus a warning when days from before tracking began are missing. Replace `alex` with your person.
+[docs/dashboard.yaml](docs/dashboard.yaml) is a ready-made card: current country, days per country this year, each jurisdiction's status in plain words (with a countdown only while a test is still open) and the Schengen allowance, plus a warning when days from before tracking began are missing, and a **Look back** section with year and jurisdiction pickers for any earlier tax year. Replace `alex` with your person.
 
 ## Actions
 

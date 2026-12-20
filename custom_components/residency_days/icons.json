@@ -1,26 +1,63 @@
 {
   "entity": {
     "sensor": {
-      "current_country": { "default": "mdi:map-marker" },
-      "countries_this_year": { "default": "mdi:earth" },
-      "jurisdiction_days": { "default": "mdi:calendar-check" },
-      "stay_limit_used": { "default": "mdi:passport" },
-      "stay_limit_remaining": { "default": "mdi:passport" }
+      "current_country": {
+        "default": "mdi:map-marker"
+      },
+      "countries_this_year": {
+        "default": "mdi:earth"
+      },
+      "jurisdiction_days": {
+        "default": "mdi:calendar-check"
+      },
+      "stay_limit_used": {
+        "default": "mdi:passport"
+      },
+      "stay_limit_remaining": {
+        "default": "mdi:passport"
+      },
+      "look_back_days": {
+        "default": "mdi:calendar-search"
+      }
     },
     "binary_sensor": {
       "location_gap": {
         "default": "mdi:map-marker-check",
-        "state": { "on": "mdi:map-marker-alert" }
+        "state": {
+          "on": "mdi:map-marker-alert"
+        }
+      }
+    },
+    "select": {
+      "pick_jurisdiction": {
+        "default": "mdi:scale-balance"
+      },
+      "pick_year": {
+        "default": "mdi:calendar-range"
       }
     }
   },
   "services": {
-    "add_manual_days": { "service": "mdi:calendar-plus" },
-    "remove_manual_days": { "service": "mdi:calendar-remove" },
-    "exclude_days": { "service": "mdi:calendar-minus" },
-    "remove_exclusions": { "service": "mdi:calendar-refresh" },
-    "export": { "service": "mdi:file-delimited" },
-    "get_report": { "service": "mdi:file-document" },
-    "delete_history": { "service": "mdi:delete" }
+    "add_manual_days": {
+      "service": "mdi:calendar-plus"
+    },
+    "remove_manual_days": {
+      "service": "mdi:calendar-remove"
+    },
+    "exclude_days": {
+      "service": "mdi:calendar-minus"
+    },
+    "remove_exclusions": {
+      "service": "mdi:calendar-refresh"
+    },
+    "export": {
+      "service": "mdi:file-delimited"
+    },
+    "get_report": {
+      "service": "mdi:file-document"
+    },
+    "delete_history": {
+      "service": "mdi:delete"
+    }
   }
 }
