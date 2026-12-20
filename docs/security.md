@@ -31,7 +31,7 @@ How the project protects users' data and its own code, and the results of securi
 
 ## Review 2026-12-20
 
-Scope: all code, rule files, bundled data, workflows, repository settings and git history at commit `acb7a7f`, plus the fixes below. Tools: bandit, detect-secrets, manual review.
+Scope: all code, rule files, bundled data, workflows, repository settings and git history as of 2026-12-20, plus the fixes below. (Commit ids before the history rewrite in finding 11 no longer exist on `main`.) Tools: bandit, detect-secrets, manual review.
 
 | # | Finding | Severity | Status |
 |---|---|---|---|
@@ -45,7 +45,7 @@ Scope: all code, rule files, bundled data, workflows, repository settings and gi
 | 8 | No way to delete a person's history short of deleting the database | Low (privacy) | Fixed: `delete_history` action |
 | 9 | Bundled map data had no recorded provenance and was not byte-reproducible | Low | Fixed: reproducible build, `provenance.json`, hash test |
 | 10 | Public release checklist named the maintainer's internal host | Info | Fixed: removed |
-| 11 | The repository's initial commit (created in the GitHub web UI) records the maintainer's personal email address as its author | Info | Not changed: rewriting public history isn't worth the disruption. Recommended: turn on GitHub's *Keep my email addresses private* and *Block command line pushes that expose my email* |
+| 11 | The repository's initial commit (created in the GitHub web UI) recorded the maintainer's personal email address as its author | Info | Fixed 2026-12-20: history rewritten to the GitHub no-reply address (file contents unchanged, so commit ids changed). GitHub Support asked to purge cached copies reachable from old pull request refs. Account email privacy settings recommended to stop it recurring |
 | 12 | Home Assistant's recorder keeps history of the integration's sensors for 10 days by default | Info | Documented, with an exclude snippet, in [privacy.md](privacy.md) |
 
 No secrets were found in the code or history. bandit reported no medium or high findings.
