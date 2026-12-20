@@ -106,7 +106,9 @@ async def test_entities_and_counting(hass: HomeAssistant) -> None:
     assert hass.states.get(country).attributes["country_name"] == "Ireland"
     state = hass.states.get(ie_days)
     assert state.state == "1"
-    assert state.attributes["status"] == "below_threshold"
+    # Just installed: last year is unknown and could hold enough Irish days for the two-year test.
+    assert state.attributes["status"] == "incomplete_history"
+    assert state.attributes["untracked_days"] > 182
     assert state.attributes["threshold_days"] == 183
     assert hass.states.get(sch_used).state == "0"
     assert hass.states.get(sch_left).state == "90"
@@ -172,7 +174,7 @@ async def test_entities_and_counting(hass: HomeAssistant) -> None:
         blocking=True,
     )
     await hass.async_block_till_done()
-    assert hass.states.get(ie_days).attributes["status"] == "below_threshold"
+    assert hass.states.get(ie_days).attributes["status"] == "incomplete_history"
 
 
 async def test_service_validation(hass: HomeAssistant) -> None:
@@ -353,7 +355,9 @@ async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
     assert "| Ireland | 1 |" in by_country
     tests = Template(markdowns[1], hass).async_render(parse_result=False)
     assert "**Ireland**: 1 day in" in tests
-    assert "below threshold (182 to go)" in tests
+    assert "below the test so far, but some days are missing (182 more days to reach 183)" in tests
+    assert "from before tracking began are missing" in tests
+    assert "**Schengen area (90/180)**: 90 days left of 90 (" in tests
     for c in card["cards"]:
         for e in c.get("entities", []):
             assert e["entity"].startswith(("sensor.alex_residency_", "binary_sensor.alex_residency_"))

@@ -80,3 +80,6 @@ The initial commit's author email was replaced with the maintainer's GitHub no-r
 
 **D22. Current country state is the ISO code, not the name** (2026-12-20) - accepted.
 Codes are stable and language-independent, so automations such as "country is not GB" keep working. The full name is in the `country_name` attribute, and the example dashboard displays that.
+
+**D23. Don't report "below threshold" when the history is missing** (2026-12-20) - accepted.
+Someone who installs in December would otherwise see a reassuring "below threshold" for a UK tax year that began in April, or a US look-back covering years never recorded. Such results now show `incomplete_history` with an `untracked_days` count, but only when the missing days could change the result. Countdowns are cleared once a test is met, so the UK no longer shows "4 to go" for someone already resident under the ties test.
