@@ -1,0 +1,364 @@
+"""Engine tests, including worked examples published by tax authorities."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from custom_components.residency_days.engine.evaluate import (
+    BELOW_THRESHOLD,
+    INDICATIVE,
+    LIMIT_EXCEEDED,
+    NEEDS_FACTS,
+    NOT_APPLICABLE,
+    THRESHOLD_MET,
+    WITHIN_LIMIT,
+    Evaluator,
+)
+from custom_components.residency_days.engine.periods import PeriodSpec
+from custom_components.residency_days.engine.rules import RuleError, load_rules, parse_rule
+from custom_components.residency_days.engine.timeline import (
+    Exclusion,
+    ManualDay,
+    Observation,
+    build_days,
+)
+
+from .helpers import stay, year_days
+
+RULES_DIR = Path(__file__).parent.parent / "custom_components" / "residency_days" / "rules"
+
+
+@pytest.fixture(scope="module")
+def rules():
+    return load_rules(RULES_DIR)
+
+
+def ev(days, today, facts=None):
+    return Evaluator(days, today, facts, tracking_start=min(days) if days else today)
+
+
+def test_all_rules_load(rules) -> None:
+    assert len(rules) == 67
+    for rule in rules.values():
+        assert rule.sources
+        for note in rule.notes:
+            assert "PARTIAL_DAY" not in note and "SHORT_ABS" not in note
+    assert rules["no"].territory_on(date(2025, 1, 1)) == frozenset({"NO"})
+    assert "NO" in rules["schengen"].territory_on(date(2025, 1, 1))
+
+
+def test_rule_validation() -> None:
+    base = {
+        "id": "x",
+        "name": "X",
+        "kind": "tax",
+        "confidence": "day_test",
+        "summary": "s",
+        "territory": ["XX"],
+        "sources": ["https://example.org"],
+        "verification": "official",
+        "last_reviewed": "2026-12-20",
+        "versions": [{"day_definition": "any_part", "tests": [{"id": "a", "label": "a", "type": "threshold"}]}],
+    }
+    with pytest.raises(RuleError):
+        parse_rule(base)
+    base["versions"][0]["tests"][0]["at_least"] = 3
+    assert parse_rule(base).id == "x"
+    base["sources"] = ["http://insecure.example"]
+    with pytest.raises(RuleError):
+        parse_rule(base)
+
+
+def test_periods() -> None:
+    uk = PeriodSpec(4, 6)
+    p = uk.containing(date(2026, 4, 5))
+    assert (p.start, p.end) == (date(2025, 4, 6), date(2026, 4, 5))
+    assert p.label == "2025/26"
+    assert uk.shift(p, -1).start == date(2024, 4, 6)
+    assert PeriodSpec().containing(date(2024, 7, 1)).label == "2024"
+
+
+# -- timeline --------------------------------------------------------------
+
+
+def test_midnight_and_any_part() -> None:
+    lon = ZoneInfo("Europe/London")
+    dub = ZoneInfo("Europe/Dublin")
+    obs = [
+        Observation(datetime(2025, 3, 1, 8, tzinfo=lon), "GB", "Europe/London"),
+        Observation(datetime(2025, 3, 1, 20, tzinfo=dub), "IE", "Europe/Dublin"),
+    ]
+    days = build_days(obs, datetime(2025, 3, 3, 12, tzinfo=UTC))
+    assert days[date(2025, 3, 1)].any_part == {"GB", "IE"}
+    assert days[date(2025, 3, 1)].midnight == "IE"
+    assert days[date(2025, 3, 2)].full_day == "IE"
+    assert days[date(2025, 3, 2)].complete
+
+
+def test_full_day_drops_arrival_and_departure() -> None:
+    sh = ZoneInfo("Asia/Shanghai")
+    start = datetime(2025, 5, 1, 10, tzinfo=sh)
+    obs = [Observation(start + timedelta(hours=h), "CN", "Asia/Shanghai") for h in range(0, 53, 6)]
+    obs.append(Observation(datetime(2025, 5, 3, 15, tzinfo=sh), "HK", "Asia/Hong_Kong"))
+    days = build_days(obs, datetime(2025, 5, 4, tzinfo=UTC))
+    full = [d for d, r in days.items() if r.full_day == "CN"]
+    assert full == [date(2025, 5, 2)]
+    assert {d for d, r in days.items() if "CN" in r.any_part} == {date(2025, 5, i) for i in (1, 2, 3)}
+
+
+def test_gap_beyond_max_is_unknown() -> None:
+    obs = [Observation(datetime(2025, 1, 1, 12, tzinfo=UTC), "FR", "UTC")]
+    days = build_days(obs, datetime(2025, 1, 10, tzinfo=UTC), max_gap=timedelta(hours=36))
+    assert "FR" in days[date(2025, 1, 2)].any_part
+    assert date(2025, 1, 4) not in days
+
+
+def test_manual_and_exclusion(rules) -> None:
+    days = build_days(
+        [],
+        datetime(2025, 6, 1, tzinfo=UTC),
+        manual=[ManualDay(date(2025, 1, 1) + timedelta(days=i), "US") for i in range(40)],
+        exclusions=[Exclusion(date(2025, 1, 1), "US", "transit")],
+    )
+    res = ev(days, date(2025, 6, 1)).evaluate(rules["us"])
+    assert res.days == 39
+
+
+# -- worked examples ---------------------------------------------------------
+
+
+def test_us_irs_example(rules) -> None:
+    """IRS Pub 519: 120 days in each of 3 years = 120 + 40 + 20 = 180, not resident."""
+    days: dict = {}
+    for y in (2023, 2024, 2025):
+        year_days("US", y, 120, days)
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["us"])
+    assert res.tests[0].value == 180
+    assert res.status == BELOW_THRESHOLD
+    days = {}
+    for y in (2023, 2024, 2025):
+        year_days("US", y, 123, days)
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["us"])
+    assert res.tests[0].value == 184.5
+    assert res.status == THRESHOLD_MET
+
+
+def test_us_needs_31_current_days(rules) -> None:
+    days: dict = {}
+    year_days("US", 2023, 365, days)
+    year_days("US", 2024, 365, days)
+    year_days("US", 2025, 30, days)
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["us"]).status == BELOW_THRESHOLD
+
+
+def test_south_africa_sars_example(rules) -> None:
+    """SARS IN4 style example: 108 days now; 113, 147, 208, 202, 305 before (975 > 915)."""
+    days: dict = {}
+    counts = [305, 202, 208, 147, 113]  # years of assessment 2013 back to 2009
+    stay(days, "ZA", date(2013, 3, 1), 108)  # 2014 year of assessment (Mar 2013 - Feb 2014)
+    for i, n in enumerate(counts, start=1):
+        stay(days, "ZA", date(2013 - i, 3, 1), n)
+    res = ev(days, date(2014, 2, 28)).evaluate(rules["za"])
+    assert res.status == THRESHOLD_MET
+    assert res.tests[0].value == 975
+    # one earlier year at exactly 91 days fails "more than 91 in each"
+    days2: dict = {}
+    stay(days2, "ZA", date(2013, 3, 1), 108)
+    for i, n in enumerate([305, 202, 208, 300, 91], start=1):
+        stay(days2, "ZA", date(2013 - i, 3, 1), n)
+    assert ev(days2, date(2014, 2, 28)).evaluate(rules["za"]).status == BELOW_THRESHOLD
+
+
+def test_ireland_look_back(rules) -> None:
+    days: dict = {}
+    year_days("IE", 2024, 140, days)
+    year_days("IE", 2025, 150, days)
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["ie"])
+    assert res.status == THRESHOLD_MET
+    days = {}
+    year_days("IE", 2024, 300, days)
+    year_days("IE", 2025, 30, days)
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["ie"]).status == BELOW_THRESHOLD
+
+
+def test_ireland_pre_2009_uses_midnight(rules) -> None:
+    days: dict = {}
+    stay(days, "IE", date(2008, 1, 1), 200, midnight=False)
+    assert ev(days, date(2008, 12, 31)).evaluate(rules["ie"]).days == 0
+    days = {}
+    stay(days, "IE", date(2010, 1, 1), 200, midnight=False)
+    assert ev(days, date(2010, 12, 31)).evaluate(rules["ie"]).days == 200
+
+
+def test_italy_leap_year(rules) -> None:
+    assert ev(year_days("IT", 2024, 183), date(2024, 12, 31)).evaluate(rules["it"]).status == BELOW_THRESHOLD
+    assert ev(year_days("IT", 2024, 184), date(2024, 12, 31)).evaluate(rules["it"]).status == THRESHOLD_MET
+    assert ev(year_days("IT", 2025, 183), date(2025, 12, 31)).evaluate(rules["it"]).status == THRESHOLD_MET
+
+
+def test_spain_more_than(rules) -> None:
+    assert ev(year_days("ES", 2025, 183), date(2025, 12, 31)).evaluate(rules["es"]).status == BELOW_THRESHOLD
+    assert ev(year_days("ES", 2025, 184), date(2025, 12, 31)).evaluate(rules["es"]).status == THRESHOLD_MET
+
+
+def test_china_full_days(rules) -> None:
+    days: dict = {}
+    stay(days, "CN", date(2025, 1, 1), 190, midnight=False)  # present, never a full day
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["cn"])
+    assert res.days == 0
+    assert res.status == BELOW_THRESHOLD
+
+
+def test_norway_36_month(rules) -> None:
+    days: dict = {}
+    for y in (2023, 2024, 2025):
+        stay(days, "NO", date(y, 3, 1), 100)
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["no"])
+    assert res.tests[0].met is False
+    assert res.tests[1].met is True
+    assert res.status == THRESHOLD_MET
+
+
+def test_portugal_window_across_year_end(rules) -> None:
+    days = stay({}, "PT", date(2024, 9, 1), 184)  # Sep 2024 - Mar 2025
+    assert ev(days, date(2025, 6, 1)).evaluate(rules["pt"], date(2025, 6, 1)).status == THRESHOLD_MET
+    assert ev(days, date(2025, 6, 1)).evaluate(rules["pt"], date(2024, 12, 31)).status == THRESHOLD_MET
+
+
+def test_germany_continuous_with_short_gap(rules) -> None:
+    days = stay({}, "DE", date(2025, 1, 1), 100)
+    stay(days, "DE", date(2025, 4, 21), 100)  # 10-day absence in between
+    res = ev(days, date(2025, 12, 31)).evaluate(rules["de"])
+    assert res.status == INDICATIVE
+    assert res.tests[0].met is True
+    days = stay({}, "DE", date(2025, 1, 1), 100)
+    stay(days, "DE", date(2025, 5, 11), 100)  # 30-day absence breaks the stay
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["de"]).tests[0].met is False
+
+
+def test_uk_srt(rules) -> None:
+    gb = rules["gb"]
+    tax_year = date(2025, 4, 6)
+
+    def run(n, facts, today=date(2026, 4, 5)):
+        return ev(stay({}, "GB", tax_year, n), today, facts).evaluate(gb)
+
+    assert run(183, {}).status == THRESHOLD_MET
+    assert run(10, {}).status == BELOW_THRESHOLD
+    assert run(100, {}).status == NEEDS_FACTS
+    # arriver with 100 days needs 3 ties
+    assert run(100, {"uk_resident_prior_3_years": False, "uk_ties": 3}).status == THRESHOLD_MET
+    assert run(100, {"uk_resident_prior_3_years": False, "uk_ties": 2}).status == BELOW_THRESHOLD
+    # leaver with 20 days needs 4 ties
+    assert run(20, {"uk_resident_prior_3_years": True, "uk_ties": 4}).status == THRESHOLD_MET
+    assert run(20, {"uk_resident_prior_3_years": True, "uk_ties": 3}).status == BELOW_THRESHOLD
+    # arriver with 40 days: automatic overseas test
+    assert run(40, {"uk_resident_prior_3_years": False}).status == BELOW_THRESHOLD
+
+
+def test_uk_deeming_rule(rules) -> None:
+    days = stay({}, "GB", date(2025, 4, 6), 100)
+    stay(days, "GB", date(2025, 9, 1), 40, midnight=False)
+    res = ev(days, date(2026, 4, 5), {"uk_resident_prior_3_years": True, "uk_ties": 3}).evaluate(rules["gb"])
+    assert res.deemed_days == 10
+    assert res.days == 110
+    res = ev(days, date(2026, 4, 5), {"uk_resident_prior_3_years": False, "uk_ties": 3}).evaluate(rules["gb"])
+    assert res.deemed_days == 0
+
+
+def test_schengen(rules) -> None:
+    sch = rules["schengen"]
+    days = stay({}, "FR", date(2025, 1, 1), 60)
+    stay(days, "ES", date(2025, 4, 1), 20)
+    res = ev(days, date(2025, 5, 1)).evaluate(sch)
+    assert res.status == WITHIN_LIMIT
+    assert res.extra["used"] == 80
+    assert res.extra["remaining"] == 10
+    assert res.extra["next_day_freed"] == "2025-06-30"
+    stay(days, "IT", date(2025, 4, 21), 15)
+    assert ev(days, date(2025, 5, 5)).evaluate(sch).status == LIMIT_EXCEEDED
+    assert ev(days, date(2025, 5, 5), {"schengen_90_180_applies": False}).evaluate(sch).status == NOT_APPLICABLE
+    # Croatia only counts from 2023
+    hr = stay({}, "HR", date(2022, 12, 1), 40)
+    assert ev(hr, date(2023, 1, 9)).evaluate(sch).extra["used"] == 9
+
+
+def test_india_facts(rules) -> None:
+    days: dict = {}
+    for y in range(2021, 2025):
+        stay(days, "IN", date(y, 4, 1), 100)
+    stay(days, "IN", date(2025, 4, 1), 70)
+    rule = rules["in"]
+    today = date(2026, 3, 31)
+    assert ev(days, today).evaluate(rule).status == THRESHOLD_MET  # 60 + 365 rule
+    res = ev(days, today, {"in_visiting_citizen_or_pio": True}).evaluate(rule)
+    assert res.status == BELOW_THRESHOLD
+
+
+def test_indicative_reference(rules) -> None:
+    res = ev(year_days("FR", 2025, 100), date(2025, 12, 31)).evaluate(rules["fr"])
+    assert res.status == INDICATIVE
+    assert res.threshold_days == 183
+    assert res.days_to_threshold == 83
+
+
+def test_incomplete_days(rules) -> None:
+    days = stay({}, "US", date(2025, 1, 1), 10)
+    days[date(2025, 1, 3)].complete = False
+    res = Evaluator(days, date(2025, 1, 15), tracking_start=date(2025, 1, 1)).evaluate(rules["us"])
+    assert res.incomplete_days == 1 + 4  # one partial day + 11th to 14th with no data
+
+
+def test_us_citizen_resident_by_status(rules) -> None:
+    from custom_components.residency_days.engine.evaluate import RESIDENT_BY_STATUS
+
+    days = year_days("US", 2025, 5)
+    assert ev(days, date(2025, 12, 31), {"citizenships": ["US", "GB"]}).evaluate(rules["us"]).status == (
+        RESIDENT_BY_STATUS
+    )
+    assert ev(days, date(2025, 12, 31), {"us_green_card": True}).evaluate(rules["us"]).status == RESIDENT_BY_STATUS
+    assert ev(days, date(2025, 12, 31), {"citizenships": ["GB"]}).evaluate(rules["us"]).status == BELOW_THRESHOLD
+
+
+def test_derived_facts_and_suggestions(rules) -> None:
+    from custom_components.residency_days.engine.facts import derive_facts, merge_facts, suggest_rules
+
+    uk_us = derive_facts(["GB", "US"], ["GB"])
+    assert uk_us["schengen_90_180_applies"] is True
+    assert derive_facts(["GB", "IE"], [])["schengen_90_180_applies"] is False
+    assert derive_facts(["IN"], ["AE"])["in_visiting_citizen_or_pio"] is True
+    assert merge_facts(uk_us, {"schengen_90_180_applies": False, "uk_ties": None})["schengen_90_180_applies"] is False
+    assert suggest_rules(rules, ["GB", "US"], ["GB"], "GB") == ["gb", "us", "schengen"]
+    assert suggest_rules(rules, ["IE"], ["IE", "PT"], None) == ["ie", "pt"]
+
+
+def test_romania_window_must_end_in_year(rules) -> None:
+    days = stay({}, "RO", date(2024, 9, 1), 184)  # ends early March 2025
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["ro"], date(2025, 6, 1)).status == THRESHOLD_MET
+    # 2024: no 12-month window ending in 2024 holds more than 183 days
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["ro"], date(2024, 12, 31)).status == BELOW_THRESHOLD
+    # Bulgaria (any window touching the year) counts the same stay in 2024
+    days_bg = stay({}, "BG", date(2024, 9, 1), 184)
+    assert ev(days_bg, date(2025, 12, 31)).evaluate(rules["bg"], date(2024, 12, 31)).status == THRESHOLD_MET
+
+
+def test_lithuania_and_kenya_lookbacks(rules) -> None:
+    lt = year_days("LT", 2024, 200, year_days("LT", 2025, 85))
+    assert ev(lt, date(2025, 12, 31)).evaluate(rules["lt"]).status == THRESHOLD_MET
+    lt2 = year_days("LT", 2024, 89, year_days("LT", 2025, 89))
+    assert ev(lt2, date(2025, 12, 31)).evaluate(rules["lt"]).status == BELOW_THRESHOLD
+    ke = year_days("KE", 2023, 130, year_days("KE", 2024, 130, year_days("KE", 2025, 110)))
+    assert ev(ke, date(2025, 12, 31)).evaluate(rules["ke"]).status == THRESHOLD_MET  # 370 > 366
+    ke2 = year_days("KE", 2023, 200, year_days("KE", 2024, 200))  # absent in 2025
+    assert ev(ke2, date(2025, 12, 31)).evaluate(rules["ke"]).status == BELOW_THRESHOLD
+
+
+def test_cyprus_sixty_day_rule(rules) -> None:
+    days = year_days("CY", 2025, 70)
+    assert ev(days, date(2025, 12, 31)).evaluate(rules["cy"]).status == BELOW_THRESHOLD
+    res = ev(days, date(2025, 12, 31), {"cy_60_day_conditions": True}).evaluate(rules["cy"])
+    assert res.status == THRESHOLD_MET

@@ -1,0 +1,28 @@
+id: ma
+name: Morocco
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days within any 365-day period, used when home and centre of economic interests do not decide.
+territory:
+- MA
+home_countries:
+- MA
+sources:
+- https://taxsummaries.pwc.com/morocco/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Permanent home and centre of economic interests come first and are not assessed.
+versions:
+- effective_from: 2007-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_365
+    label: More than 183 days in any 365 days
+    type: rolling
+    window_days: 365
+    more_than: 183

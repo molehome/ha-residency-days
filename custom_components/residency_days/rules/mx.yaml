@@ -1,0 +1,22 @@
+id: mx
+name: Mexico
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Resident if you have a home in Mexico, or your centre of vital interests is there (for example more
+  than half your income is Mexican-source).
+territory:
+- MX
+home_countries:
+- MX
+sources:
+- https://taxsummaries.pwc.com/mexico/individual/residence
+notes:
+- There is no fixed day test, so the days shown are for your records.
+versions:
+- effective_from: 2014-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests: []

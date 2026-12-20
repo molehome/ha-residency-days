@@ -1,0 +1,26 @@
+id: nz
+name: New Zealand
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: More than 183 days in any 12-month period (part days count as whole days).
+territory: [NZ]
+home_countries: [NZ]
+sources:
+  - https://www.ird.govt.nz/international/residency/tax-residency/tax-residency-rules
+  - https://taxsummaries.pwc.com/new-zealand/individual/residence
+notes:
+  - Parts of days, such as the day you arrive and leave, count as whole days.
+  - The tax year runs from 1 April to 31 March; 12-month windows that start or end in it are checked (approximated as 365 days).
+  - Non-resident visitors are exempt from the 183-day rule. The permanent place of abode test and the 325-day absence rule are not assessed.
+versions:
+  - effective_from: 1995-04-01
+    day_definition: any_part
+    period: {type: fiscal_year, start: "04-01"}
+    tests:
+      - id: rolling_12m
+        label: More than 183 days in any 12-month period
+        type: rolling
+        window_days: 365
+        more_than: 183

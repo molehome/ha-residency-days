@@ -1,0 +1,18 @@
+id: nl
+name: Netherlands
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Residence is judged on all the facts and circumstances.
+territory: [NL]
+home_countries: [NL]
+sources:
+  - https://taxsummaries.pwc.com/netherlands/individual/residence
+notes:
+  - The days shown are for your records only. As a guide, expatriates who stay more than a year are generally treated as resident.
+versions:
+  - effective_from: 1964-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests: []

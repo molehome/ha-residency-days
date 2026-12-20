@@ -1,0 +1,22 @@
+id: ar
+name: Argentina
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Foreigners in Argentina for reasons other than work become resident from the 13th month; Argentine nationals
+  abroad lose residence from the 14th month.
+territory:
+- AR
+home_countries:
+- AR
+sources:
+- https://taxsummaries.pwc.com/argentina/individual/residence
+notes:
+- There is no fixed day test, so the days shown are for your records.
+versions:
+- effective_from: 2018-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests: []

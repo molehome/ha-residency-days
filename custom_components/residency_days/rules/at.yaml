@@ -1,0 +1,24 @@
+id: at
+name: Austria
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Habitual abode - resident in any event after a stay of more than six months.
+territory: [AT]
+home_countries: [AT]
+sources:
+  - https://taxsummaries.pwc.com/austria/individual/residence
+notes:
+  - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
+  - Having an abode (Wohnsitz) in Austria makes you resident regardless of days and is not assessed.
+versions:
+  - effective_from: 1961-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: habitual_abode
+        label: Stay of more than six months
+        type: continuous
+        more_than: 183
+        max_absence_days: 14

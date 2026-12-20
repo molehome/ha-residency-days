@@ -1,0 +1,28 @@
+id: cr
+name: Costa Rica
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Costa Rica in the fiscal period, continuous or not.
+territory:
+- CR
+home_countries:
+- CR
+sources:
+- https://taxsummaries.pwc.com/costa-rica/individual/residence
+notes:
+- Arrival and departure days count.
+- The fiscal period is taken as the calendar year.
+- Sporadic absences count towards the total unless you hold a tax residence certificate from another country; only actual
+  days in Costa Rica are counted here.
+versions:
+- effective_from: 2019-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 183 days in the fiscal period
+    type: threshold
+    more_than: 183

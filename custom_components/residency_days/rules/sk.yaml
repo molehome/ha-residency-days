@@ -1,0 +1,28 @@
+id: sk
+name: Slovakia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more of physical presence in the calendar year, continuous or in total.
+territory:
+- SK
+home_countries:
+- SK
+sources:
+- https://taxsummaries.pwc.com/slovak-republic/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Days in Slovakia for study or medical treatment do not count; exclude them with residency_days.exclude_days.
+- A permanent residence or home in Slovakia is a separate test and is not assessed.
+versions:
+- effective_from: 2004-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183

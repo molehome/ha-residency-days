@@ -1,0 +1,37 @@
+id: cl
+name: Chile
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Resident after six consecutive months in one calendar year, or more than six months (consecutive or not) over two
+  consecutive calendar years.
+territory:
+- CL
+home_countries:
+- CL
+sources:
+- https://taxsummaries.pwc.com/chile/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Six months is approximated as 183 days.
+- Domicile (presence with intent to stay) is a separate test and is not assessed.
+versions:
+- effective_from: 1975-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: six_months
+    label: Six consecutive months
+    type: continuous
+    max_absence_days: 0
+    at_least: 183
+  - id: two_years
+    label: More than six months over two consecutive years
+    type: lookback
+    weights:
+    - 1
+    - 1
+    more_than: 183

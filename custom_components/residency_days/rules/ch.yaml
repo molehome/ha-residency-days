@@ -1,0 +1,36 @@
+id: ch
+name: Switzerland
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: A stay of at least 30 consecutive days with gainful activity, or 90 consecutive days without; short absences ignored.
+territory: [CH]
+home_countries: [CH]
+sources:
+  - https://taxsummaries.pwc.com/switzerland/individual/residence
+facts:
+  - id: ch_gainful_activity
+    label: Do you work (or intend to work) in Switzerland during the stay?
+    type: bool
+    default: false
+notes:
+  - Short absences do not break the stay, but the law does not define "short". This integration treats gaps of up to 14 days as short. That is an assumption, not law.
+  - The intention to stay and the purpose of the stay matter; the day count is only part of the test.
+versions:
+  - effective_from: 1993-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: stay_with_work
+        label: 30 consecutive days with gainful activity
+        type: continuous
+        at_least: 30
+        max_absence_days: 14
+        applies_if: ch_gainful_activity
+      - id: stay_without_work
+        label: 90 consecutive days without gainful activity
+        type: continuous
+        at_least: 90
+        max_absence_days: 14
+        unless: ch_gainful_activity

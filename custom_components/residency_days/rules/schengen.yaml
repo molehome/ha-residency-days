@@ -1,0 +1,64 @@
+id: schengen
+name: Schengen area (90/180)
+kind: stay_limit
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Short stays in the Schengen area are limited to 90 days in any 180-day period. Applies to non-EU/EEA/Swiss citizens without a Schengen residence permit or long-stay visa.
+territory:
+  - AT
+  - BE
+  - CZ
+  - DK
+  - EE
+  - FI
+  - FR
+  - DE
+  - GR
+  - HU
+  - IS
+  - IT
+  - LV
+  - LI
+  - LT
+  - LU
+  - MT
+  - NL
+  - "NO"
+  - PL
+  - PT
+  - SK
+  - SI
+  - ES
+  - SE
+  - CH
+  - {country: HR, since: 2023-01-01}
+  - {country: BG, since: 2024-03-31}
+  - {country: RO, since: 2024-03-31}
+  - MC
+  - SM
+  - VA
+sources:
+  - https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en
+  - https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/border-crossing_en
+facts:
+  - id: schengen_90_180_applies
+    label: Does the 90/180-day limit apply to you (you are not an EU/EEA/Swiss citizen and have no Schengen residence permit or long-stay visa)?
+    type: bool
+    default: true
+notes:
+  - The day you enter and the day you leave both count.
+  - Monaco, San Marino and Vatican City are not members but have open borders with the area, so days there are counted as inside it.
+  - Cyprus and Ireland are not in the Schengen area. Cyprus is expected to join; this file will get a new member entry when it does.
+  - Days spent under a national long-stay visa or residence permit of a Schengen state do not count; exclude them with the residency_days.exclude_days action.
+versions:
+  - effective_from: 2013-10-18
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: short_stay
+        label: 90 days in any 180-day period
+        type: stay_limit
+        window_days: 180
+        max_days: 90
+        applies_if: schengen_90_180_applies

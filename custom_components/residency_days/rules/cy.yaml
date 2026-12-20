@@ -1,0 +1,38 @@
+id: cy
+name: Cyprus
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Cyprus in the calendar year, or at least 60 days if you meet the 60-day rule's other conditions.
+territory:
+- CY
+home_countries:
+- CY
+sources:
+- https://taxsummaries.pwc.com/cyprus/individual/residence
+facts:
+- id: cy_60_day_conditions
+  label: Do you meet the other 60-day rule conditions (Cyprus business, job or directorship; a Cyprus home all year; not resident
+    elsewhere for more than 183 days)?
+  type: bool
+  default: false
+notes:
+- 'Arrival days count as days in Cyprus and departure days as days outside, which is what the midnight rule does. Two edge
+  cases differ: arriving and leaving on the same day counts as a Cyprus day, and leaving and returning on the same day counts
+  as a day outside.'
+versions:
+- effective_from: 2017-01-01
+  day_definition: midnight
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 183 days in the calendar year
+    type: threshold
+    more_than: 183
+  - id: sixty_day
+    label: 60-day rule
+    type: threshold
+    at_least: 60
+    applies_if: cy_60_day_conditions

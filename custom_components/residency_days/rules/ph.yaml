@@ -1,0 +1,28 @@
+id: ph
+name: Philippines
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: A non-resident alien in the Philippines for more than 180 days in a calendar year is treated as engaged in trade
+  or business there. Residence itself depends on intention to stay.
+territory:
+- PH
+home_countries:
+- PH
+sources:
+- https://taxsummaries.pwc.com/philippines/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 180-day test decides how a non-resident alien is taxed, not whether they are resident, so the result is indicative.
+versions:
+- effective_from: 1997-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: More than 180 days in the calendar year
+    type: threshold
+    more_than: 180

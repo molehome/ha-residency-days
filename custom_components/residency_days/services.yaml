@@ -1,0 +1,74 @@
+add_manual_days:
+  fields:
+    person: &person
+      required: true
+      selector:
+        entity:
+          domain: person
+    start_date: &start
+      required: true
+      selector:
+        date:
+    end_date: &end
+      selector:
+        date:
+    country: &country
+      required: true
+      example: "IE"
+      selector:
+        text:
+    whole_day:
+      default: true
+      selector:
+        boolean:
+    note:
+      selector:
+        text:
+remove_manual_days:
+  fields:
+    person: *person
+    start_date: *start
+    end_date: *end
+exclude_days:
+  fields:
+    person: *person
+    start_date: *start
+    end_date: *end
+    country: *country
+    reason:
+      required: true
+      selector:
+        select:
+          translation_key: exclusion_reason
+          options:
+            - transit
+            - force_majeure
+            - medical
+            - commuting
+            - exempt
+            - other
+remove_exclusions:
+  fields:
+    person: *person
+    start_date: *start
+    end_date: *end
+    country:
+      example: "GB"
+      selector:
+        text:
+export:
+  fields:
+    person: *person
+    start_date: *start
+    end_date: *end
+get_report:
+  fields:
+    person: *person
+    date:
+      selector:
+        date:
+    rules:
+      example: "gb, us"
+      selector:
+        text:
+          multiple: true

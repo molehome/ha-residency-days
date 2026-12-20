@@ -1,0 +1,30 @@
+id: co
+name: Colombia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more, continuous or not, within any 365 consecutive days; you are resident in the year the 365-day window
+  ends.
+territory:
+- CO
+home_countries:
+- CO
+sources:
+- https://taxsummaries.pwc.com/colombia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Colombian nationals can also be resident through their family, income or assets; not assessed.
+versions:
+- effective_from: 2013-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_365
+    label: 183 days within 365 consecutive days
+    type: rolling
+    window_days: 365
+    at_least: 183
+    anchor: end

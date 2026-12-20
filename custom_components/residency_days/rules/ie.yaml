@@ -1,0 +1,35 @@
+id: ie
+name: Ireland
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Resident with 183 days in the tax year, or 280 days over this year and last (years with 30 days or fewer are ignored).
+territory: [IE]
+home_countries: [IE]
+sources:
+  - https://www.revenue.ie/en/jobs-and-pensions/tax-residence/resident-for-tax-purposes.aspx
+  - https://www.irishstatutebook.ie/1997/en/act/pub/0039/sec0819.html
+notes:
+  - Since 2009 you are present for a day if you are in Ireland at any time during it; up to 2008 only midnight presence counted.
+  - Airside transit and force majeure days can be excluded with the residency_days.exclude_days action.
+versions:
+  - effective_from: 1995-01-01
+    day_definition: midnight
+    period: {type: calendar_year}
+    tests: &ie_tests
+      - id: current_year
+        label: 183 days in the tax year
+        type: threshold
+        at_least: 183
+      - id: look_back
+        label: 280 days over this tax year and the previous one
+        type: lookback
+        weights: [1, 1]
+        at_least: 280
+        count_period_if_at_least: 31
+        current_at_least: 31
+  - effective_from: 2009-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests: *ie_tests

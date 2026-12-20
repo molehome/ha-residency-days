@@ -1,0 +1,38 @@
+id: hk
+name: Hong Kong
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 'For tax treaty purposes: more than 180 days in a year of assessment (1 April to 31 March), or more than 300 days
+  over two consecutive years.'
+territory:
+- HK
+home_countries:
+- HK
+sources:
+- https://taxsummaries.pwc.com/hong-kong-sar/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Residence matters mainly for treaty benefits and a certificate of resident status; the salaries tax 60-day exemption is
+  not assessed.
+- Ordinarily residing in Hong Kong is a separate test and is not assessed.
+versions:
+- effective_from: 1998-04-01
+  day_definition: any_part
+  period:
+    type: fiscal_year
+    start: 04-01
+  tests:
+  - id: year
+    label: More than 180 days in the year of assessment
+    type: threshold
+    more_than: 180
+  - id: two_years
+    label: More than 300 days over two consecutive years of assessment
+    type: lookback
+    weights:
+    - 1
+    - 1
+    more_than: 300

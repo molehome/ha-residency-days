@@ -1,0 +1,29 @@
+id: pe
+name: Peru
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Peru within a 12-month period; the new status applies from 1 January of the following year.
+territory:
+- PE
+home_countries:
+- PE
+sources:
+- https://taxsummaries.pwc.com/peru/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Temporary absences of up to 183 days within the 12 months do not interrupt continuity.
+versions:
+- effective_from: 2004-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days within 12 months
+    type: rolling
+    window_days: 365
+    more_than: 183

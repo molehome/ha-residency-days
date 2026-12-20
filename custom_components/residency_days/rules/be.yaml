@@ -1,0 +1,18 @@
+id: be
+name: Belgium
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Residence follows your domicile, your centre of economic interests or registration in a commune's population register.
+territory: [BE]
+home_countries: [BE]
+sources:
+  - https://taxsummaries.pwc.com/belgium/individual/residence
+notes:
+  - The days shown are for your records only.
+versions:
+  - effective_from: 1992-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests: []

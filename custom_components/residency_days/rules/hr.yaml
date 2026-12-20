@@ -1,0 +1,36 @@
+id: hr
+name: Croatia
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Resident when physically present for at least 183 days in one or two calendar years, or when you have property at
+  your disposal for that long.
+territory:
+- HR
+home_countries:
+- HR
+sources:
+- https://taxsummaries.pwc.com/croatia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- Whether the two calendar years must be consecutive, and how interruptions are treated, is not clear from the source, so
+  the result is indicative.
+versions:
+- effective_from: 2017-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: one_year
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183
+  - id: two_years
+    label: 183 days over two calendar years
+    type: lookback
+    weights:
+    - 1
+    - 1
+    at_least: 183

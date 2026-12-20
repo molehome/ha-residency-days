@@ -1,0 +1,31 @@
+id: gr
+name: Greece
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: More than 183 days, cumulatively, in any 12-month period makes you resident from your first day in Greece.
+territory:
+- GR
+home_countries:
+- GR
+sources:
+- https://aade.gr/en/greeks-abroad-non-residents/income-taxation/tax-residence-natural-persons-itc
+- https://taxsummaries.pwc.com/greece/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Stays only for medical, tourist or similar private purposes of under a year do not count; exclude them with residency_days.exclude_days.
+- Permanent residence, habitual abode and centre of vital interests are separate tests and are not assessed.
+versions:
+- effective_from: 2014-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days in any 12-month period
+    type: rolling
+    window_days: 365
+    more_than: 183

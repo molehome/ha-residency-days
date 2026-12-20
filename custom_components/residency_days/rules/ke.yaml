@@ -1,0 +1,38 @@
+id: ke
+name: Kenya
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 'Without a permanent home in Kenya: 183 days or more in the year of income, or present this year and the two before
+  for an average of more than 122 days a year.'
+territory:
+- KE
+home_countries:
+- KE
+sources:
+- https://taxsummaries.pwc.com/kenya/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- With a permanent home in Kenya, any presence in the year makes you resident; not assessed.
+versions:
+- effective_from: 1974-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the year of income
+    type: threshold
+    at_least: 183
+  - id: three_years
+    label: Average of more than 122 days over three years
+    type: lookback
+    weights:
+    - 1
+    - 1
+    - 1
+    more_than: 366
+    current_more_than: 0
+    previous_each_more_than: 0

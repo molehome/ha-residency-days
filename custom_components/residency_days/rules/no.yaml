@@ -1,0 +1,31 @@
+id: "no"
+name: Norway
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: More than 183 days in any 12-month period, or more than 270 days in any 36-month period.
+territory: ["NO"]
+home_countries: ["NO"]
+sources:
+  - https://www.skatteetaten.no/en/person/taxes/get-the-taxes-right/abroad/tax-when-you-move-to-norway
+  - https://taxsummaries.pwc.com/norway/individual/residence
+notes:
+  - All whole or partial days in Norway count.
+  - The 12-month window is approximated as 365 days and the 36-month window as 1,095 days. Windows that start or end in the calendar year are checked.
+  - Ending Norwegian residence after moving away has separate rules (61 days, no dwelling) that are not assessed.
+versions:
+  - effective_from: 1999-01-01
+    day_definition: any_part
+    period: {type: calendar_year}
+    tests:
+      - id: rolling_12m
+        label: More than 183 days in any 12-month period
+        type: rolling
+        window_days: 365
+        more_than: 183
+      - id: rolling_36m
+        label: More than 270 days in any 36-month period
+        type: rolling
+        window_days: 1095
+        more_than: 270

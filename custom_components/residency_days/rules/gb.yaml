@@ -1,0 +1,34 @@
+id: gb
+name: United Kingdom
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Statutory Residence Test - days are counted at midnight; 183+ days is automatically UK resident, fewer than 16 (or 46) automatically not, in between it depends on your UK ties.
+territory: [GB]
+home_countries: [GB]
+sources:
+  - https://www.gov.uk/government/publications/rdr3-statutory-residence-test-srt
+  - https://taxsummaries.pwc.com/united-kingdom/individual/residence
+facts:
+  - id: uk_resident_prior_3_years
+    label: Were you UK resident in any of the previous three tax years?
+    type: bool
+    default: null
+  - id: uk_ties
+    label: How many UK ties do you have this tax year (family, accommodation, work, 90-day, country)? 0 to 5
+    type: int
+    default: null
+notes:
+  - The tax year runs from 6 April to 5 April.
+  - A day counts if you are in the UK at the end of it (midnight). Transit days and up to 60 days of exceptional circumstances can be excluded with the residency_days.exclude_days action.
+  - The deeming rule is applied automatically when you were UK resident in one of the last three years and have 3 or more ties - days present but not at midnight above 30 are added.
+  - The only-home and full-time-work tests are not assessed; check them yourself.
+versions:
+  - effective_from: 2013-04-06
+    day_definition: midnight
+    period: {type: fiscal_year, start: "04-06"}
+    tests:
+      - id: srt
+        label: Statutory Residence Test
+        type: uk_srt
