@@ -50,7 +50,7 @@ The engine has no Home Assistant imports, so it is tested on its own.
 - An observation holds until the next one only if the next is in the same country and at most 12 hours later (`MAX_GAP_HOURS`). Otherwise it holds for one minute (it proves presence at that moment) and the rest of the gap has no country: a cross-country gap is time in transit. So an overnight flight's midnight has no midnight country, and the landing day does not count for the departure country. The last observation holds for at most 2 hours towards now.
 - A reading exactly at midnight counts as the midnight that ends the previous day.
 - Staleness: before recording, the coordinator finds when the phone was last heard from (the newest `last_reported` of the source, its active device tracker, and every entity on that tracker's device, such as a battery sensor). Beyond 12 hours away or 24 at home, nothing is recorded and the gap sensor turns on (`source_stale`).
-- Day records with a known location but no midnight country are reported as `transit_midnights` for midnight rules.
+- `transit_midnights` (midnight rules): past midnights with no country where the countries on either side differ, i.e. an overnight journey. A silent night in one country is not transit, and tonight never is. Results decided by citizenship or status report no untracked days, since history cannot change them.
 - A new observation is written when the country changes, otherwise at most every 55 minutes, so a day normally has about 24 rows.
 - Dates are local dates in the time zone where the person was, so "midnight" means local midnight.
 - Manual days (`add_manual_days`) mark a whole day in a country and replace tracked data for that date. Exclusions (`exclude_days`) remove a country from a date for every rule.
