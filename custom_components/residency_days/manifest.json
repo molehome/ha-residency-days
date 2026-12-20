@@ -1,0 +1,14 @@
+{
+  "domain": "residency_days",
+  "name": "Residency Days",
+  "codeowners": ["@molehome"],
+  "config_flow": true,
+  "dependencies": ["person", "repairs"],
+  "documentation": "https://github.com/molehome/ha-residency-days",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/molehome/ha-residency-days/issues",
+  "requirements": [],
+  "single_config_entry": false,
+  "version": "0.1.0"
+}

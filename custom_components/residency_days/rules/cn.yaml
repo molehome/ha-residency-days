@@ -1,0 +1,24 @@
+id: cn
+name: China (mainland)
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: 183 days or more in the calendar year, where only days with a full 24 hours in mainland China count.
+territory: [CN]
+home_countries: [CN]
+sources:
+  - https://fgk.chinatax.gov.cn/eng/c102962/c102967/c102997/c103004/c5248304/content.html
+  - https://taxsummaries.pwc.com/Peoples-Republic-of-China/Individual/Residence
+notes:
+  - A day counts only if you were in mainland China for the whole 24 hours, so arrival and departure days drop out. Hong Kong, Macau and Taiwan are separate.
+  - The six-year rule for worldwide income (reset by a single trip abroad of more than 30 days) is not assessed.
+versions:
+  - effective_from: 2019-01-01
+    day_definition: full_day
+    period: {type: calendar_year}
+    tests:
+      - id: presence
+        label: 183 full days in the calendar year
+        type: threshold
+        at_least: 183

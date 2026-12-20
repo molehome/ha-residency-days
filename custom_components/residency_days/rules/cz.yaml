@@ -1,0 +1,26 @@
+id: cz
+name: Czech Republic
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more of physical presence in the calendar year.
+territory:
+- CZ
+home_countries:
+- CZ
+sources:
+- https://taxsummaries.pwc.com/czech-republic/individual/residence
+notes:
+- Arrival and departure days both count.
+- A permanent home in the Czech Republic is a separate test and is not assessed.
+versions:
+- effective_from: 1993-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the calendar year
+    type: threshold
+    at_least: 183

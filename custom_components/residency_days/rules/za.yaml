@@ -1,0 +1,28 @@
+id: za
+name: South Africa
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Physical presence test - more than 91 days this tax year and in each of the five previous years, and more than 915 days in total over those five years.
+territory: [ZA]
+home_countries: [ZA]
+sources:
+  - https://www.sars.gov.za/individuals/tax-during-all-life-stages-and-events/tax-and-non-residents/
+  - https://www.sars.gov.za/wp-content/uploads/Legal/Notes/LAPD-IntR-IN-2012-04-Resident-definition-natural-person-physical-presence.pdf
+notes:
+  - The tax year runs from 1 March to the end of February. A part day counts as a full day.
+  - The physical presence test only applies if you are not ordinarily resident in South Africa (that test is not day-based).
+  - You stop being resident under this test after 330 continuous full days outside South Africa; that is not assessed.
+versions:
+  - effective_from: 2001-03-01
+    day_definition: any_part
+    period: {type: fiscal_year, start: "03-01"}
+    tests:
+      - id: physical_presence
+        label: Physical presence test
+        type: lookback
+        weights: [0, 1, 1, 1, 1, 1]
+        more_than: 915
+        current_more_than: 91
+        previous_each_more_than: 91

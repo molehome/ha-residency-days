@@ -1,0 +1,29 @@
+id: eg
+name: Egypt
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Egypt, continuous or not, within 12 months.
+territory:
+- EG
+home_countries:
+- EG
+sources:
+- https://taxsummaries.pwc.com/egypt/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- A permanent home in Egypt is a separate test and is not assessed.
+versions:
+- effective_from: 2005-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days within 12 months
+    type: rolling
+    window_days: 365
+    more_than: 183

@@ -1,0 +1,26 @@
+id: it
+name: Italy
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: Physical presence for most of the calendar year (183 days, 184 in a leap year), counting fractions of days.
+territory: [IT]
+home_countries: [IT]
+sources:
+  - https://taxsummaries.pwc.com/italy/individual/residence
+  - https://agenziaentrate.gov.it/portale/documents/20143/6519685/Circolare_20_del_4_11_2024_Eng.pdf/bdacb2e0-a699-5180-719e-665210459d75
+notes:
+  - From 2024 presence in Italy for even a fraction of a day counts as a whole day.
+  - Registration in the resident population registry, domicile and habitual residence are separate criteria and are not assessed.
+  - Before 2024 physical presence was not a test on its own; earlier years are shown with the 2024 rule for reference only.
+  - Merely incidental presence, such as an airport transfer, can be excluded with the residency_days.exclude_days action.
+versions:
+  - effective_from: 2024-01-01
+    day_definition: fraction
+    period: {type: calendar_year}
+    tests:
+      - id: presence
+        label: Present for most of the tax year
+        type: threshold
+        majority_of_period: true

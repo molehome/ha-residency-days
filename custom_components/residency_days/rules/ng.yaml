@@ -1,0 +1,29 @@
+id: ng
+name: Nigeria
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: 183 days or more in Nigeria within any 12-month period, including temporary absences.
+territory:
+- NG
+home_countries:
+- NG
+sources:
+- https://taxsummaries.pwc.com/nigeria/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Domicile, a permanent home, habitual abode and family or economic ties are separate tests and are not assessed.
+versions:
+- effective_from: 2011-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: 183 days within any 12-month period
+    type: rolling
+    window_days: 365
+    at_least: 183

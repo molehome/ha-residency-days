@@ -1,0 +1,22 @@
+id: jp
+name: Japan
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Resident with a domicile in Japan, or a place of abode kept for one year or more.
+territory:
+- JP
+home_countries:
+- JP
+sources:
+- https://taxsummaries.pwc.com/japan/individual/residence
+notes:
+- There is no fixed day test, so the days shown are for your records.
+- Foreigners who have been in Japan for 5 years or less in the past 10 are non-permanent residents; that is not assessed.
+versions:
+- effective_from: 1965-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests: []

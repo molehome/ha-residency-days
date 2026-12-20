@@ -1,0 +1,25 @@
+id: au
+name: Australia
+kind: tax
+confidence: day_test
+verification: official
+last_reviewed: 2026-12-20
+summary: 183-day test - 183 days or more in the income year (1 July to 30 June), unless your usual place of abode is outside Australia.
+territory: [AU]
+home_countries: [AU]
+sources:
+  - https://www.ato.gov.au/individuals-and-families/coming-to-australia-or-going-overseas/residency-tests/residency-the-183-day-test
+  - https://taxsummaries.pwc.com/australia/individual/residence
+notes:
+  - All days physically present count, including the days of arrival and departure.
+  - Meeting 183 days does not make you resident if your usual place of abode is outside Australia and you do not intend to live there. The primary "resides" test is not day-based.
+  - The government has announced new day-based residency rules (183-day primary test plus 45-day secondary tests) that are not yet law. This file will get a new version when they are.
+versions:
+  - effective_from: 1936-01-01
+    day_definition: any_part
+    period: {type: fiscal_year, start: "07-01"}
+    tests:
+      - id: day_183
+        label: 183-day test
+        type: threshold
+        at_least: 183

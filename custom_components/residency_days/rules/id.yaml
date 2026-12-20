@@ -1,0 +1,29 @@
+id: id
+name: Indonesia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Indonesia in any 12-month period.
+territory:
+- ID
+home_countries:
+- ID
+sources:
+- https://taxsummaries.pwc.com/indonesia/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Residing in Indonesia, or being present with the intention to reside, are separate tests and are not assessed.
+versions:
+- effective_from: 2008-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days in any 12-month period
+    type: rolling
+    window_days: 365
+    more_than: 183

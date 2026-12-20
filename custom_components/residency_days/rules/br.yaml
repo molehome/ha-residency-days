@@ -1,0 +1,31 @@
+id: br
+name: Brazil
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: Foreign nationals on a temporary visa without a Brazilian employment contract become resident after 183 days of presence,
+  consecutive or not, within 12 months.
+territory:
+- BR
+home_countries:
+- BR
+sources:
+- https://taxsummaries.pwc.com/brazil/individual/residence
+notes:
+- Partial-day treatment is not spelled out in the cited source; a day counts if you were there at any time that day (the stricter
+  reading).
+- The 12-month window is approximated as 365 days.
+- Permanent visa holders and temporary work-visa holders with a Brazilian employment contract are resident from arrival, whatever
+  the days.
+versions:
+- effective_from: 1999-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: 183 days within a 12-month period
+    type: rolling
+    window_days: 365
+    at_least: 183

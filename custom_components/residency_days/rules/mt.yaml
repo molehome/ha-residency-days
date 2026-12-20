@@ -1,0 +1,21 @@
+id: mt
+name: Malta
+kind: tax
+confidence: indicative
+verification: secondary
+last_reviewed: 2026-12-20
+summary: No day test. Residence and domicile are questions of fact (where you ordinarily live and have your permanent home).
+territory:
+- MT
+home_countries:
+- MT
+sources:
+- https://taxsummaries.pwc.com/malta/individual/residence
+notes:
+- There is no fixed day test, so the days shown are for your records.
+versions:
+- effective_from: 1948-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests: []

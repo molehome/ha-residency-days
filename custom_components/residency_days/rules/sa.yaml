@@ -1,0 +1,36 @@
+id: sa
+name: Saudi Arabia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: At least 183 days in the taxable year, or at least 30 days with a permanent place of residence in the Kingdom.
+territory:
+- SA
+home_countries:
+- SA
+sources:
+- https://taxsummaries.pwc.com/saudi-arabia/individual/residence
+facts:
+- id: sa_permanent_residence
+  label: Do you have a permanent place of residence in Saudi Arabia?
+  type: bool
+  default: false
+notes:
+- Any part of a day counts, except transit between two points outside the Kingdom.
+- The taxable year is taken as the calendar year.
+versions:
+- effective_from: 2004-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: presence
+    label: 183 days in the taxable year
+    type: threshold
+    at_least: 183
+  - id: thirty_days
+    label: 30 days with a permanent residence
+    type: threshold
+    at_least: 30
+    applies_if: sa_permanent_residence

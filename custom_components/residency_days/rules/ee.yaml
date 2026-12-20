@@ -1,0 +1,28 @@
+id: ee
+name: Estonia
+kind: tax
+confidence: day_test
+verification: secondary
+last_reviewed: 2026-12-20
+summary: More than 183 days in Estonia in any 12-month period.
+territory:
+- EE
+home_countries:
+- EE
+sources:
+- https://taxsummaries.pwc.com/estonia/individual/residence
+notes:
+- Any part of a day counts as a full day.
+- The 12-month window is approximated as 365 days.
+- A permanent residence in Estonia is a separate test and is not assessed.
+versions:
+- effective_from: 2000-01-01
+  day_definition: any_part
+  period:
+    type: calendar_year
+  tests:
+  - id: rolling_12m
+    label: More than 183 days in any 12-month period
+    type: rolling
+    window_days: 365
+    more_than: 183
