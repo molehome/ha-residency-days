@@ -66,3 +66,51 @@ cards:
       {%- if s.attributes.untracked_days %} ({{ days(s.attributes.untracked_days) }} from before tracking began are not counted){% endif %}
 
       {% endfor %}
+  - type: heading
+    heading: Look back
+    icon: mdi:calendar-search
+  - type: horizontal-stack
+    cards:
+      - type: tile
+        entity: select.alex_residency_look_back_jurisdiction
+        name: Jurisdiction
+        features:
+          - type: select-options
+      - type: tile
+        entity: select.alex_residency_look_back_year
+        name: Tax year starting
+        features:
+          - type: select-options
+  - type: markdown
+    content: |
+      {% set s = 'sensor.alex_residency_look_back_days' %}
+      {% set a = states[s].attributes if states[s] is defined else {} %}
+      {% set labels = {
+        'threshold_met': 'meets the test',
+        'below_threshold': 'below the test',
+        'incomplete_history': 'below the test, but some days are missing',
+        'needs_facts': 'needs more facts (answer them in the integration options)',
+        'indicative': 'indicative only, days alone do not decide this',
+        'resident_by_status': 'resident by citizenship or status',
+      } %}
+      {% macro days(n) %}{{ n }} day{{ 's' if n | int(0) != 1 }}{% endmacro %}
+      {% if a.get('jurisdiction') -%}
+      {% set t = a.tests | rejectattr('skipped') | list -%}
+      {% set met = t | selectattr('met', 'true') | selectattr('met_indicates', 'eq', 'resident') | first | default(none) -%}
+      ### {{ a.jurisdiction }}, {{ a.period }}
+      **{{ days(states(s)) }}**, {{ labels.get(a.status, a.status | replace('_', ' ')) }}
+      {%- if a.status == 'threshold_met' and met %} ({{ met.label }}){% endif %}
+      {%- if a.days_to_threshold %} ({{ a.days_to_threshold }} more day{{ 's' if a.days_to_threshold != 1 }} to reach {{ a.threshold_days }}){% endif %}
+      {%- if a.get('full_days_outside') is not none %}. {{ days(a.full_days_outside) }} fully outside in the 12 months to the end of the period{% endif %}
+      {%- if a.get('transit_midnights') %}. {{ a.transit_midnights }} midnight{{ 's' if a.transit_midnights != 1 }} in transit{% endif %}
+      {%- if a.untracked_days %}. {{ days(a.untracked_days) }} missing{% endif %}
+      {%- if a.get('manual_days') %}. {{ days(a.manual_days) }} entered by hand{% endif %}
+
+      {{ a.period_start }} to {{ a.period_end }}
+
+      | Country | Days |
+      |---|---:|
+      {% for code, n in a.country_days.items() -%}
+      | {{ a.country_names.get(code, code) }} | {{ n }} |
+      {% endfor %}
+      {%- endif %}

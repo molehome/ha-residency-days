@@ -99,3 +99,6 @@ Residency Days started from a bespoke tracker built the day before. Its edge cas
 - *Cyprus and Schengen* (its D13): still excluded; the note now records the Commission's 1 December 2026 conclusion.
 
 Not carried over, because they are specific to that tracker: bookings and TripIt as secondary evidence, per-person home assumptions, and emailed reports.
+
+**D26. Look back by year and jurisdiction with select entities** (2026-12-20) - accepted.
+The sensors show the current tax period; people also need earlier years (last year's return, the US look-back years). Pickers are select entities rather than dashboard-only helpers, so they work on any dashboard with no extra setup and are covered by the integration's tests. One look-back sensor follows the pickers, instead of a sensor per year and jurisdiction, to keep the entity count small.

@@ -129,3 +129,7 @@ A rule can declare `full_days_outside` (window, threshold, label, source). The U
 ### Points to check
 
 Every result carries `points_to_check` (in `get_report`): days before tracking with nothing entered, days with gaps, midnights in transit, days entered by hand, deemed days, unanswered questions, and missing history in the full-days-outside window.
+
+### Look-back picker
+
+Two select entities per person choose a jurisdiction (tax-period rules only; rolling stay limits have no year) and a tax year, identified by the calendar year it starts in (UK 2025 = 2025/26). Options run from the year tracking began, or the earliest manual day, to the current period. The `look_back_days` sensor evaluates that rule for that period with the same engine, and carries days per country for the period. Changing a picker recomputes without taking a new location sample. The choice is restored after a restart; it is shared by everyone who sees the dashboard, like any Home Assistant entity.

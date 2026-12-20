@@ -25,7 +25,7 @@ from .engine.evaluate import Evaluator
 from .engine.rules import Rule, load_rules
 from .store import Store
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 RULES_DIR = Path(__file__).parent / "rules"
 MAX_RANGE_DAYS = 3660

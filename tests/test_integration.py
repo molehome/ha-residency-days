@@ -358,7 +358,11 @@ async def test_example_dashboard_templates_render(hass: HomeAssistant) -> None:
     assert "below the test so far, but some days are missing (182 more days to reach 183)" in tests
     assert "from before tracking began are missing" in tests
     assert "**Schengen area (90/180)**: 90 days left of 90 (" in tests
+    look = Template(markdowns[2], hass).async_render(parse_result=False)
+    assert "### Ireland, " in look and "| Ireland | 1 |" in look
     for c in card["cards"]:
+        for sub in c.get("cards", []):
+            assert hass.states.get(sub["entity"]) is not None, sub["entity"]
         for e in c.get("entities", []):
             assert e["entity"].startswith(("sensor.alex_residency_", "binary_sensor.alex_residency_"))
             if e.get("type") == "attribute":
@@ -519,3 +523,46 @@ async def test_silent_phone_abroad_is_not_recorded(hass: HomeAssistant, freezer:
     await hass.async_block_till_done()
     assert not coord.source_stale
     assert await hass.async_add_executor_job(store.count_observations, PERSON) == count + 1
+
+
+async def test_look_back_pickers(hass: HomeAssistant) -> None:
+    """Pick a jurisdiction and an earlier tax year; the look-back sensor follows, and the choice survives."""
+    entry = await _setup(hass, LONDON, ["gb", "ie", "schengen"])
+    today = date.today()
+    last_year = today.year - 1
+    await hass.services.async_call(
+        DOMAIN,
+        "add_manual_days",
+        {
+            CONF_PERSON: PERSON,
+            "start_date": date(last_year, 1, 1),
+            "end_date": date(last_year, 12, 31),
+            "country": "IE",
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    sel_rule = reg.async_get_entity_id("select", DOMAIN, f"{entry.entry_id}_pick_jurisdiction")
+    sel_year = reg.async_get_entity_id("select", DOMAIN, f"{entry.entry_id}_pick_year")
+    look = reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_look_back_days")
+    # Stay limits are not offered; the first tax rule is picked by default, for the current period.
+    assert hass.states.get(sel_rule).attributes["options"] == ["United Kingdom", "Ireland"]
+    assert hass.states.get(sel_rule).state == "United Kingdom"
+    assert str(last_year) in hass.states.get(sel_year).attributes["options"]
+
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": sel_rule, "option": "Ireland"}, blocking=True
+    )
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": sel_year, "option": str(last_year)}, blocking=True
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get(look)
+    assert state.attributes["jurisdiction"] == "Ireland"
+    assert state.attributes["period"] == str(last_year)
+    assert int(state.state) == (date(last_year, 12, 31) - date(last_year, 1, 1)).days + 1
+    assert state.attributes["status"] == "threshold_met"
+    assert state.attributes["country_days"] == {"IE": int(state.state)}
+    # The current-period sensors are unchanged by the picker.
+    assert hass.states.get(sel_year).state == str(last_year)

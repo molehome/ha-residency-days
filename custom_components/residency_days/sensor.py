@@ -22,7 +22,11 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: ResidencyConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[SensorEntity] = [CurrentCountrySensor(coordinator), CountriesThisYearSensor(coordinator)]
+    entities: list[SensorEntity] = [
+        CurrentCountrySensor(coordinator),
+        CountriesThisYearSensor(coordinator),
+        LookBackSensor(coordinator),
+    ]
     for rule in coordinator.rules:
         if rule.kind == "stay_limit":
             entities.append(StayLimitSensor(coordinator, rule, "used"))
@@ -179,3 +183,34 @@ class StayLimitSensor(ResidencyEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return _result_attributes(self.rule, self._res) if self._res else {}
+
+
+class LookBackSensor(ResidencyEntity, SensorEntity):
+    """Days for the jurisdiction and tax year chosen with the two pickers."""
+
+    _attr_translation_key = "look_back_days"
+    _attr_native_unit_of_measurement = UNIT_DAYS
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: ResidencyCoordinator) -> None:
+        super().__init__(coordinator, "look_back_days")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.picked is not None
+
+    @property
+    def native_value(self) -> int | None:
+        res = self.coordinator.data.picked
+        return res.days if res else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        d = self.coordinator.data
+        if d.picked is None or d.picked_rule not in self.coordinator.all_rules:
+            return {}
+        attrs = _result_attributes(self.coordinator.all_rules[d.picked_rule], d.picked)
+        attrs["year"] = d.picked_year
+        attrs["country_days"] = dict(d.picked_country_days)
+        attrs["country_names"] = {c: geo.country_name(c) for c in d.picked_country_days}
+        return attrs

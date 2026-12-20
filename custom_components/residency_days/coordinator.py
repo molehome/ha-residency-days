@@ -60,6 +60,12 @@ class PersonData:
     today: date
     source_stale: bool = False
     last_heard: datetime | None = None
+    # The look-back picker: one jurisdiction for one tax year, chosen with the select entities.
+    years: list[int] = field(default_factory=list)
+    picked_rule: str | None = None
+    picked_year: int | None = None
+    picked: RuleResult | None = None
+    picked_country_days: dict[str, int] = field(default_factory=dict)
     results: dict[str, RuleResult] = field(default_factory=dict)
     tracking_start: date | None = None
     country_days: dict[str, int] = field(default_factory=dict)
@@ -159,6 +165,8 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         self._last_change_check: datetime | None = None
         self.source_stale = False
         self.last_heard: datetime | None = None
+        self.pick_rule: str | None = None
+        self.pick_year: int | None = None
 
     # -- configuration ------------------------------------------------------
 
@@ -281,6 +289,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         days, today, tracking_start, last, source = self.build(now)
         evaluator = Evaluator(days, today, self.facts, tracking_start)
         results = {rule.id: evaluator.evaluate(rule) for rule in self.rules}
+        picked = self._pick_blocking(days, today, tracking_start, evaluator)
         country_since = None
         if last is not None:
             for ob in reversed(self.store.observations(self.person, now - timedelta(days=400))):
@@ -303,10 +312,55 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
             today=today,
             source_stale=self.source_stale,
             last_heard=self.last_heard,
+            **picked,
             results=results,
             tracking_start=tracking_start,
             country_days=dict(sorted(country_days.items(), key=lambda kv: (-kv[1], kv[0]))),
         )
+
+    @property
+    def pickable_rules(self) -> list[Rule]:
+        """Jurisdictions the look-back picker offers: tax-period rules, not rolling stay limits."""
+        return [r for r in self.rules if r.kind != "stay_limit"]
+
+    def _pick_blocking(
+        self, days: dict[date, DayRecord], today: date, tracking_start: date | None, evaluator: Evaluator
+    ) -> dict[str, Any]:
+        rules = {r.id: r for r in self.pickable_rules}
+        if not rules:
+            return {}
+        rule = rules.get(self.pick_rule or "") or next(iter(rules.values()))
+        spec = rule.version_for(today).period
+        current = spec.containing(today).start.year
+        first = min((tracking_start or today).year, current)
+        years = list(range(current, first - 1, -1))
+        year = self.pick_year if self.pick_year in years else current
+        on = spec.containing(date(year, spec.start_month, spec.start_day)).start if year < current else today
+        res = evaluator.evaluate(rule, on)
+        country_days: dict[str, int] = {}
+        d = res.period_start
+        while d <= min(res.period_end, today):
+            rec = days.get(d)
+            for c in rec.any_part if rec else ():
+                if c not in rec.excluded:
+                    country_days[c] = country_days.get(c, 0) + 1
+            d += timedelta(days=1)
+        return {
+            "years": years,
+            "picked_rule": rule.id,
+            "picked_year": year,
+            "picked": res,
+            "picked_country_days": dict(sorted(country_days.items(), key=lambda kv: (-kv[1], kv[0]))),
+        }
+
+    async def async_pick(self, rule_id: str | None = None, year: int | None = None) -> None:
+        """Change the look-back selection and recompute, without taking a new location sample."""
+        if rule_id is not None:
+            self.pick_rule = rule_id
+        if year is not None:
+            self.pick_year = year
+        data = await self.hass.async_add_executor_job(self._evaluate_blocking, dt_util.utcnow())
+        self.async_set_updated_data(data)
 
     async def _async_update_data(self) -> PersonData:
         await self.async_sample()

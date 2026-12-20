@@ -105,6 +105,11 @@ def main() -> None:
                 "jurisdiction_days": {"name": "{jurisdiction} days"},
                 "stay_limit_used": {"name": "{jurisdiction} days used"},
                 "stay_limit_remaining": {"name": "{jurisdiction} days remaining"},
+                "look_back_days": {"name": "Look-back days"},
+            },
+            "select": {
+                "pick_jurisdiction": {"name": "Look-back jurisdiction"},
+                "pick_year": {"name": "Look-back year"},
             },
             "binary_sensor": {"location_gap": {"name": "Location data gap"}},
         },
