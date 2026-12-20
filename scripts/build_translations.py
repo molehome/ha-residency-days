@@ -139,7 +139,8 @@ def main() -> None:
             "add_manual_days": {
                 "name": "Add manual days",
                 "description": "Record days in a country by hand, to backfill before tracking started or correct "
-                "gaps. Whole days replace tracked data for those dates.",
+                "gaps. A whole day replaces tracked data and any earlier whole-day entry for those "
+                "dates. Use a part day for the country you left on a travel day.",
                 "fields": {
                     "person": PERSON,
                     "start_date": START,
@@ -147,7 +148,8 @@ def main() -> None:
                     "country": COUNTRY,
                     "whole_day": {
                         "name": "Whole day",
-                        "description": "The whole day (including midnight) was spent in this country.",
+                        "description": "On: you were here at midnight (where you slept). "
+                        "Off: here for part of the day only, e.g. before a flight.",
                     },
                     "note": {"name": "Note", "description": "Optional note, e.g. the booking reference."},
                 },

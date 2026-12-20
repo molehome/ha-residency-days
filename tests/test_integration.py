@@ -425,3 +425,48 @@ async def test_delete_history(hass: HomeAssistant) -> None:
     )
     # the refresh after deletion records the current location again
     assert result["rows_deleted"] == 1
+
+
+async def test_adding_days_guide_example(hass: HomeAssistant) -> None:
+    """The worked example in docs/adding-days.md does what the guide says."""
+    await _setup(hass, DUBLIN, ["fr"])
+
+    async def add(start, country, end=None, whole=True):
+        data = {CONF_PERSON: PERSON, "start_date": start, "country": country, "whole_day": whole}
+        if end:
+            data["end_date"] = end
+        await hass.services.async_call(DOMAIN, "add_manual_days", data, blocking=True)
+
+    await add(date(2024, 1, 1), "GB", date(2026, 8, 31))
+    await add(date(2026, 3, 11), "FR", date(2026, 3, 14))
+    await add(date(2026, 3, 11), "GB", whole=False)
+    await add(date(2026, 3, 15), "FR", whole=False)
+    out = await hass.services.async_call(
+        DOMAIN,
+        "export",
+        {CONF_PERSON: PERSON, "start_date": date(2026, 3, 10), "end_date": date(2026, 3, 16)},
+        blocking=True,
+        return_response=True,
+    )
+    by_day = {d["date"]: d for d in out["days"]}
+    assert by_day["2026-03-10"]["midnight"] == "GB"
+    assert by_day["2026-03-11"]["midnight"] == "FR" and set(by_day["2026-03-11"]["countries"]) == {"FR", "GB"}
+    assert by_day["2026-03-13"]["midnight"] == "FR" and by_day["2026-03-13"]["countries"] == ["FR"]
+    assert by_day["2026-03-15"]["midnight"] == "GB" and set(by_day["2026-03-15"]["countries"]) == {"FR", "GB"}
+    assert by_day["2026-03-16"]["midnight"] == "GB"
+
+    # Overnight flight: remove the date, then two part days and no midnight country.
+    await hass.services.async_call(
+        DOMAIN, "remove_manual_days", {CONF_PERSON: PERSON, "start_date": date(2026, 6, 6)}, blocking=True
+    )
+    await add(date(2026, 6, 6), "GB", whole=False)
+    await add(date(2026, 6, 6), "US", whole=False)
+    out = await hass.services.async_call(
+        DOMAIN,
+        "export",
+        {CONF_PERSON: PERSON, "start_date": date(2026, 6, 6)},
+        blocking=True,
+        return_response=True,
+    )
+    day = out["days"][0]
+    assert day["midnight"] is None and set(day["countries"]) == {"GB", "US"}
