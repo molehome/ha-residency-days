@@ -54,6 +54,20 @@ Copy `custom_components/residency_days` into your `config/custom_components/` fo
 
 ## Set up
 
+### Before you start: the phone must reach Home Assistant
+
+Residency Days reads location from Home Assistant. It doesn't talk to the phone itself. The location comes from the **Home Assistant Companion app** (iOS or Android) with location permission set to **Always**, linked to the `person` you choose. Opening Home Assistant in a web browser sends no location.
+
+The app sends each location update to your Home Assistant at the moment it's taken, so when you're away from home the phone needs a route back:
+
+- **Home Assistant Cloud (Nabu Casa):** works as it is. The Companion app sends location through it, and you don't need a VPN. In the app, check **Settings → Companion app → (your server)** and make sure Home Assistant Cloud is turned on.
+- **Your own remote access** (a public URL, a reverse proxy, or Tailscale/WireGuard that's always on): works, as long as the app can reach that address from a mobile network.
+- **No remote access:** the phone only reports while it's on your home network. Every trip shows up as a gap and has to be entered by hand.
+
+**Missed readings are lost.** The Companion app doesn't store location while it can't reach Home Assistant, and it doesn't send it later. If the phone is offline (no data roaming, flight mode, server down), nothing is recorded for that time. Residency Days then treats the time as described under [Accuracy and limits](#accuracy-and-limits), and you fill it in with `add_manual_days`.
+
+### Adding a person
+
 **Settings → Devices & services → Add integration → Residency Days**, then for each person:
 
 | Field | |
@@ -120,7 +134,7 @@ response_variable: report
 
 ## Accuracy and limits
 
-- Phones abroad without data roaming may stop reporting. The gap sensor and Repairs issue tell you; fill the days with `add_manual_days`.
+- The phone needs a working route to Home Assistant (Home Assistant Cloud or your own remote access) wherever it is. Phones abroad without data roaming stop reporting, and the Companion app doesn't keep readings to send later, so that time can't be recovered automatically. The gap sensor and Repairs issue tell you; fill the days with `add_manual_days`.
 - Country shapes are simplified (1:50m). Points within roughly 30 km of a coast snap to the nearest country; border areas can be off by a few kilometres.
 - The 12- and 36-month windows used by some countries are approximated as 365 and 1,095 days.
 - Tests that need facts a location can't know (homes, work, citizenship) are either asked as options or listed as "not assessed" in the notes.
