@@ -1,4 +1,7 @@
 {
   "name": "Residency Days",
-  "homeassistant": "2026.2.0"
+  "homeassistant": "2026.2.0",
+  "zip_release": true,
+  "filename": "residency_days.zip",
+  "hide_default_branch": true
 }

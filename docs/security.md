@@ -22,7 +22,7 @@ How the project protects users' data and its own code, and the results of securi
 | Area | Control |
 |---|---|
 | Branches | `main` ruleset: pull requests only, required checks (hassfest, hacs, tests), no force pushes or deletions, no bypass |
-| Releases | Immutable releases; `v*` tags cannot be moved or deleted |
+| Releases | Published only by the Release workflow, from `main`, after every check passes on that commit; the only job allowed to write to the repository. It packs committed files only. Immutable releases; `v*` tags cannot be moved or deleted |
 | Actions | Pinned to full commit SHAs (enforced by a repository setting); default token read-only; workflows can't create or approve PRs; outside contributors' workflows need approval; no `pull_request_target`; no secrets used |
 | Dependencies | Dependabot for GitHub Actions and the pinned test requirements |
 | Scanning | CodeQL default setup, secret scanning with push protection, Dependabot alerts |
