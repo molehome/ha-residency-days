@@ -69,6 +69,10 @@ recorder:
 - To delete one person's history: call `residency_days.delete_history` with the person and `confirm: DELETE`. This removes their observations, manual days and exclusions, then compacts the file. It cannot be undone, and copies in older backups are not affected.
 - To delete everything: remove the integration, then delete `residency_days.db` from the configuration folder.
 
+## Download counts
+
+HACS downloads the integration from GitHub, which counts how often each release is fetched. We see only that total, never who, and use it to know roughly how many homes use Residency Days. It isn't linked to anything in your home, and the integration takes no part in it.
+
 ## Personal facts
 
 Citizenships, tax countries and answers to rule questions (for example UK ties) are stored in the integration's options in Home Assistant's own configuration storage, not in `residency_days.db`. They are redacted from diagnostics.

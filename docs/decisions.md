@@ -105,3 +105,6 @@ The sensors show the current tax period; people also need earlier years (last ye
 
 **D27. Cover people who move country, including several times a year** (2026-12-20) - accepted.
 Moves are detected from the record rather than asked for, using settled stays of 60 nights with trips of up to a month absorbed, so holidays aren't moves. Each rule may record its part-year treatment with sources; nine do so far, and the rest say plainly that it isn't recorded. Answers can be given per tax year because they genuinely change in the year of a move. The integration flags and counts but doesn't apply split-year or part-year rules, because they depend on homes, work and intentions.
+
+**D28. Releases carry a ZIP that HACS installs, so downloads can be counted** (2026-12-28) - accepted.
+`zip_release` in `hacs.json`, with `residency_days.zip` attached by a new Release workflow. Reasons: there was no way to know roughly how many people use this, and a count kept by GitHub needs nothing from anyone's home. Only a total per release is visible. It is said in the README, the privacy page and the release notes. Installing from the default branch is hidden, because it has no such file.
