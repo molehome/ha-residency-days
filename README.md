@@ -45,8 +45,8 @@ See [docs/jurisdictions.md](docs/jurisdictions.md) for every rule, its assumptio
 
 ### HACS
 
-1. In HACS, open the menu → **Custom repositories**, add `https://github.com/molehome/ha-residency-days` with category **Integration**.
-2. Install **Residency Days** and restart Home Assistant.
+1. In Home Assistant open **HACS** (or **Marketplace**, its name since Home Assistant 2026.11).
+2. Search for **Residency Days**, select **Download**, then restart Home Assistant.
 
 ### Manual
 
