@@ -111,3 +111,6 @@ Moves are detected from the record rather than asked for, using settled stays of
 
 **D29. Diagnostics name neither the person nor a country** (2026-12-29) - accepted, after the HACS review.
 People attach diagnostics to public issues. The location source is shown only as a kind of entity, and tracked jurisdictions and results only as counts. Counts are given just for the statuses that point at a setup problem, because others give facts away on their own (`resident_by_status` suggests citizenship). The cost is that a bug in one country's rule can't be diagnosed from the file: ask the reporter which country it is.
+
+**D30. Listed in HACS by default; 0.1.3 released for its README** (2026-12-29) - accepted.
+hacs/default #16853 was merged on 29 December. Reasons for the release: HACS shows the README inside the release, and 0.1.2's still told people to add a custom repository. Later releases reach HACS by themselves, with no further review.

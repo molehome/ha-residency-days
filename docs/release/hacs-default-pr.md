@@ -1,5 +1,7 @@
 # Submission to the HACS default repository list
 
+> **Done.** Merged on 29 December 2026 as [hacs/default #16853](https://github.com/hacs/default/pull/16853). Kept as a record: new releases need no new submission.
+
 Do this only after the v0.1.0 GitHub release is published and its checks have passed.
 
 1. Fork `hacs/default` **from your personal account** (the PR must be editable by maintainers, so not from an organisation).
