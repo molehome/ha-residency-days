@@ -147,7 +147,7 @@ Full details: [docs/privacy.md](docs/privacy.md).
 - The database (`residency_days.db` in your config folder, owner-only permissions) stores person, timestamp, country code, time zone and source type. **Coordinates are never stored.**
 - Sensor states are also kept by Home Assistant's recorder (10 days by default) and the database is included in Home Assistant backups. The privacy page shows how to exclude the sensors from the recorder.
 - GitHub counts how often each release is downloaded. We see only that total, never who.
-- All actions are admin-only. Diagnostics contain no location history, and personal facts are redacted.
+- All actions are admin-only. Diagnostics contain no location history and don't name the person, their location source or the countries tracked; personal facts are redacted.
 - Removing a person's entry keeps their history, so a mistake can't wipe your records. `residency_days.delete_history` deletes one person's data; deleting the database file removes everything.
 
 ## Documentation
