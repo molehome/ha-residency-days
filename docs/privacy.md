@@ -45,7 +45,7 @@ There are no coordinates, addresses, place names or device identifiers in the fi
 | Home Assistant's recorder (`home-assistant_v2.db`) | Home Assistant records the history of these sensors, by default for 10 days | Exclude them in `configuration.yaml` (see below) |
 | Home Assistant backups | `residency_days.db` is in the configuration folder, so it is included in backups | Use encrypted backups (the default in recent Home Assistant versions) |
 | Action responses | `export` and `get_report` return days and results to whoever calls them | These actions are admin-only; automations you write decide where the response goes |
-| Diagnostics download | Configuration and counts only. Citizenships, tax countries and facts are redacted. No location history | Check before posting a diagnostics file publicly |
+| Diagnostics download | Settings and counts only. Citizenships, tax countries, facts, tracked jurisdictions and the location source are redacted; only the kind of source (such as `person` or `sensor`) is shown. No location history. Home Assistant adds its own details, including the ids of open Repairs issues: the id of a "count days for this country?" suggestion ends in that country's code | Check before posting a diagnostics file publicly |
 
 To keep the sensors out of the recorder:
 

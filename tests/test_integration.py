@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+import json
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant import config_entries
@@ -19,6 +20,7 @@ from custom_components.residency_days.const import (
     CONF_GAP_HOURS,
     CONF_PERSON,
     CONF_RULES,
+    CONF_SOURCE,
     DOMAIN,
 )
 
@@ -295,6 +297,33 @@ async def test_diagnostics_has_no_locations(hass: HomeAssistant) -> None:
     assert diag["observations_stored"] == 1
     text = str(diag)
     assert "53.3" not in text and "latitude" not in text
+
+
+@pytest.mark.parametrize("saved_in", ["default", "data", "options"])
+async def test_diagnostics_does_not_name_the_person_or_a_country(hass: HomeAssistant, saved_in: str) -> None:
+    """The file is attached to public issues: it must not say whose travel it is, or where."""
+    from custom_components.residency_days.diagnostics import async_get_config_entry_diagnostics
+
+    entry = await _setup(hass, DUBLIN, ["ie", "us", "schengen"])
+    source = "sensor.alex_iphone_geocoded_location"
+    options = {**entry.options, "citizenships": ["US"], "tax_countries": ["IE"]}
+    data = dict(entry.data)
+    if saved_in == "data":
+        data[CONF_SOURCE] = source
+    elif saved_in == "options":
+        options[CONF_SOURCE] = source
+    hass.config_entries.async_update_entry(entry, data=data, options=options)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.data.results["us"].status == "resident_by_status"
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["source_domain"] == ("person" if saved_in == "default" else "sensor")
+    assert diag["options"][CONF_RULES] == "**REDACTED**"
+    assert diag["rules_tracked"] == 3
+    assert set(diag["results"]) == {"total", "needs_facts", "incomplete_history"}
+    text = json.dumps(diag).lower()
+    for secret in ("alex", "iphone", '"ie"', '"us"', "schengen", "resident_by_status"):
+        assert secret not in text
 
 
 async def test_unload(hass: HomeAssistant) -> None:

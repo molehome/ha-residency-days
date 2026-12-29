@@ -13,7 +13,7 @@ How the project protects users' data and its own code, and the results of securi
 | Rule files | Data only, loaded with `yaml.safe_load` and validated against a fixed schema |
 | Actions | Admin-only (`async_register_admin_service`); input validated (dates bounded to 10 years, country codes `^[A-Z]{2}$`, fixed reason list); `delete_history` needs `confirm: DELETE` |
 | Repairs fix flow | Adds only a known rule to an entry of this integration |
-| Diagnostics | No location history; citizenships, tax countries and facts redacted |
+| Diagnostics | No location history; person, location source, tracked jurisdictions, citizenships, tax countries and facts left out or redacted |
 | Load | Change-triggered sampling at most once a minute; observations at most every 55 minutes unless the country changes |
 | Bundled data | Reproducible build with input and output hashes in `data/provenance.json`, checked by tests |
 
@@ -49,3 +49,10 @@ Scope: all code, rule files, bundled data, workflows, repository settings and gi
 | 12 | Home Assistant's recorder keeps history of the integration's sensors for 10 days by default | Info | Documented, with an exclude snippet, in [privacy.md](privacy.md) |
 
 No secrets were found in the code or history. bandit reported no medium or high findings.
+
+## HACS review 2026-12-29
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| 13 | Diagnostics included the location source's entity id, which usually carries the person's name (reported by the HACS reviewer) | Low (privacy) | Fixed in 0.1.2: only the kind of entity is shown |
+| 14 | Diagnostics listed the tracked jurisdictions and each result, which could give away tax countries and citizenship although both were redacted | Low (privacy) | Fixed in 0.1.2: counts only |

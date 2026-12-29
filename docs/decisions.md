@@ -108,3 +108,6 @@ Moves are detected from the record rather than asked for, using settled stays of
 
 **D28. Releases carry a ZIP that HACS installs, so downloads can be counted** (2026-12-28) - accepted.
 `zip_release` in `hacs.json`, with `residency_days.zip` attached by a new Release workflow. Reasons: there was no way to know roughly how many people use this, and a count kept by GitHub needs nothing from anyone's home. Only a total per release is visible. It is said in the README, the privacy page and the release notes. Installing from the default branch is hidden, because it has no such file.
+
+**D29. Diagnostics name neither the person nor a country** (2026-12-29) - accepted, after the HACS review.
+People attach diagnostics to public issues. The location source is shown only as a kind of entity, and tracked jurisdictions and results only as counts. Counts are given just for the statuses that point at a setup problem, because others give facts away on their own (`resident_by_status` suggests citizenship). The cost is that a bug in one country's rule can't be diagnosed from the file: ask the reporter which country it is.
