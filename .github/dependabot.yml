@@ -8,3 +8,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # Held on purpose: 10.x breaks Home Assistant's test harness.
+      - dependency-name: habluetooth
