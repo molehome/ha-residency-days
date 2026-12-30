@@ -24,7 +24,7 @@ How the project protects users' data and its own code, and the results of securi
 | Branches | `main` ruleset: pull requests only, required checks (hassfest, hacs, tests), no force pushes or deletions, no bypass |
 | Releases | Published only by the Release workflow, from `main`, after every check passes on that commit; the only job allowed to write to the repository. It packs committed files only. Immutable releases; `v*` tags cannot be moved or deleted |
 | Actions | Pinned to full commit SHAs (enforced by a repository setting); default token read-only; workflows can't create or approve PRs; outside contributors' workflows need approval; no `pull_request_target`; no secrets used |
-| Dependencies | Dependabot for GitHub Actions and the pinned test requirements |
+| Dependencies | Dependabot for GitHub Actions and the pinned test requirements, except `habluetooth`, which is held because 10.x breaks Home Assistant's test harness |
 | Scanning | CodeQL default setup, secret scanning with push protection, Dependabot alerts |
 | Reporting | Private vulnerability reporting enabled |
 | Review | `CODEOWNERS` routes every change to the maintainer |
