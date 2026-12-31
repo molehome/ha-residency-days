@@ -555,6 +555,106 @@ async def test_silent_phone_abroad_is_not_recorded(hass: HomeAssistant, freezer:
     assert await hass.async_add_executor_job(store.count_observations, PERSON) == count + 1
 
 
+ICELAND = {"latitude": 64.9, "longitude": -18.5, "gps_accuracy": 20}
+SEATTLE = {"latitude": 47.6062, "longitude": -122.3321, "gps_accuracy": 20}
+
+
+def _phone(hass: HomeAssistant, platform: str = "mobile_app") -> None:
+    """A phone with a location tracker and a geocoded-location sensor."""
+    from homeassistant.helpers import device_registry as dr
+
+    phone = MockConfigEntry(domain=platform)
+    phone.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=phone.entry_id, identifiers={(platform, "x")})
+    for domain, name in (("device_tracker", "alex_phone"), ("sensor", "alex_geocoded")):
+        er.async_get(hass).async_get_or_create(domain, platform, name, device_id=device.id, suggested_object_id=name)
+
+
+async def test_flying_over_a_country_is_not_time_in_it(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """London to Seattle by day with the phone on the plane's WiFi, over Iceland (Schengen)."""
+    freezer.move_to("2027-02-01T09:00:00+00:00")
+    _phone(hass)
+    source = {"source": "device_tracker.alex_phone"}
+    hass.states.async_set("device_tracker.alex_phone", "not_home", {**LONDON, "altitude": 25})
+    entry = await _setup(hass, {**LONDON, **source}, ["gb", "us", "schengen"])
+    coord = entry.runtime_data
+
+    async def at(hours: int, place: dict, **tracker) -> None:
+        for _ in range(hours):
+            freezer.tick(timedelta(hours=1))
+            hass.states.async_set("device_tracker.alex_phone", "not_home", {**place, **tracker}, force_update=True)
+            hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex", **place, **source}, force_update=True)
+            await hass.async_block_till_done()
+            await coord.async_refresh()
+            await hass.async_block_till_done()
+
+    await at(3, LONDON, altitude=25)
+    await at(1, ICELAND, altitude=10900)  # iPhones often leave speed out
+    await at(1, ICELAND, altitude=5000, speed=240)
+    assert coord.data.country == "GB"
+    await at(7, {"latitude": 62.0, "longitude": -90.0}, altitude=11200, speed=245)
+    await at(12, SEATTLE, altitude=60, speed=0)
+
+    assert coord.data.country == "US"
+    assert set(coord.data.country_days) == {"GB", "US"}
+    used = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_schengen_used")
+    assert hass.states.get(used).state == "0"
+
+
+@pytest.mark.parametrize(
+    ("platform", "tracker"),
+    [
+        ("mobile_app", {"altitude": 3842, "speed": 0}),  # a cable car in the Alps
+        ("mobile_app", {"altitude": 60, "speed": 83.3}),  # a 300 km/h train
+        ("mobile_app", {"altitude": None, "speed": "245"}),
+        ("traccar", {"altitude": 60, "speed": 130}),  # a car, in km/h
+        ("traccar", {"altitude": 6500}),  # feet
+    ],
+)
+async def test_not_a_plane(hass: HomeAssistant, platform: str, tracker: dict) -> None:
+    _phone(hass, platform)
+    hass.states.async_set("device_tracker.alex_phone", "not_home", {**DUBLIN, **tracker})
+    entry = await _setup(hass, {**DUBLIN, "source": "device_tracker.alex_phone"}, ["ie"])
+    assert entry.runtime_data.data.country == "IE"
+
+
+async def test_geocoded_sensor_ahead_of_its_tracker(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The sensor can name the country below before the tracker says how high the phone is."""
+    _phone(hass)
+    sensor = "sensor.alex_geocoded"
+    hass.states.async_set("device_tracker.alex_phone", "not_home", {**LONDON, "altitude": 25})
+    hass.states.async_set(sensor, "London", {"ISO Country Code": "GB", "Time Zone": "Europe/London"})
+    hass.states.async_set(PERSON, "not_home", {"friendly_name": "Alex"})
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Alex",
+        unique_id=PERSON,
+        data={CONF_PERSON: PERSON, CONF_SOURCE: sensor},
+        options={CONF_RULES: ["gb"], CONF_GAP_HOURS: 26, CONF_FACTS: {}},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coord = entry.runtime_data
+
+    async def move(code: str, altitude: int) -> None:
+        freezer.tick(timedelta(minutes=5))
+        hass.states.async_set(sensor, code, {"ISO Country Code": code})
+        await hass.async_block_till_done()
+        hass.states.async_set("device_tracker.alex_phone", "not_home", {**ICELAND, "altitude": altitude})
+        freezer.tick(timedelta(seconds=31))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    async def recorded() -> str | None:
+        return (await hass.async_add_executor_job(coord.store.last_observation, PERSON))[0].country
+
+    await move("IS", 10900)
+    assert await recorded() == "GB"
+    await move("IE", 30)  # landed: recorded without waiting for the hourly reading
+    assert await recorded() == "IE"
+
+
 async def test_look_back_pickers(hass: HomeAssistant) -> None:
     """Pick a jurisdiction and an earlier tax year; the look-back sensor follows, and the choice survives."""
     entry = await _setup(hass, LONDON, ["gb", "ie", "schengen"])

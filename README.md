@@ -95,6 +95,8 @@ The location is sampled every hour and whenever the source changes country. A re
 
 If the phone stops reporting (no data roaming abroad is the usual cause), it keeps showing the last country it knew. Residency Days notices: once nothing from the phone, its tracker or any other sensor on the same device (such as the battery level) has been heard for 12 hours (24 at home), it stops recording, and the **Location data gap** sensor turns on so you can fix it while you're still travelling.
 
+**On a plane,** a phone using the WiFi on board can report the countries it flies over. Residency Days ignores readings taken at 400 km/h or more, or at 6,000 m or higher, so flying over Iceland isn't a Schengen day. The time counts as in transit, as if the phone were switched off. This works with the Companion app, which reports speed and altitude; with other trackers, check the days you fly.
+
 ## Moving country
 
 Residency Days is built for people who move, including more than once in a year.

@@ -12,7 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE, STATE_HOME
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
@@ -33,12 +33,15 @@ from .const import (
     DEFAULT_GAP_HOURS,
     DEFAULT_SUGGEST_DAYS,
     DOMAIN,
+    FLIGHT_ALTITUDE_M,
+    FLIGHT_SPEED_MS,
     MAX_GAP_HOURS,
     MAX_GPS_ACCURACY_M,
     MIN_RECORD_SPACING_MINUTES,
     SAMPLE_INTERVAL_MINUTES,
     STALE_AWAY_HOURS,
     STALE_HOME_HOURS,
+    TRACKER_SETTLE_SECONDS,
 )
 from .engine.evaluate import Evaluator, RuleResult
 from .engine.facts import derive_facts, merge_facts, rules_for_country
@@ -116,6 +119,41 @@ def last_heard(hass: HomeAssistant, state: State | None) -> datetime | None:
     return max(times)
 
 
+def phone_trackers(hass: HomeAssistant, entity_id: str) -> list[str]:
+    """The Companion app trackers behind a source: a person's active one, the source itself, or its phone's."""
+    ent_reg = er.async_get(hass)
+    state = hass.states.get(entity_id)
+    active = state.attributes.get("source") if state is not None else None
+    if isinstance(active, str):
+        candidates = [ent_reg.async_get(active)]
+    else:
+        entry = ent_reg.async_get(entity_id)
+        if entry is None:
+            return []
+        candidates = [entry]
+        if entry.domain != "device_tracker" and entry.device_id is not None:
+            candidates = er.async_entries_for_device(ent_reg, entry.device_id)
+    return [e.entity_id for e in candidates if e and e.domain == "device_tracker" and e.platform == "mobile_app"]
+
+
+def in_flight(hass: HomeAssistant, entity_id: str) -> bool:
+    """Whether the source's phone is on a plane, by the speed or altitude its tracker reports.
+
+    Only the Companion app is believed: it always gives metres per second and metres. Other trackers use km/h, knots
+    or feet, and a car on a motorway must not look like a plane.
+    """
+
+    def over(state: State, key: str, limit: float) -> bool:
+        value = state.attributes.get(key)
+        return isinstance(value, (int, float)) and value >= limit
+
+    return any(
+        over(state, "speed", FLIGHT_SPEED_MS) or over(state, "altitude", FLIGHT_ALTITUDE_M)
+        for tracker in phone_trackers(hass, entity_id)
+        if (state := hass.states.get(tracker)) is not None
+    )
+
+
 def read_location(hass: HomeAssistant, state: State | None) -> tuple[str | None, str | None, str] | None:
     """(country, tz, how) for the current state of a source entity, or None if unknown.
 
@@ -163,6 +201,7 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         self.all_rules = rules
         self.person: str = entry.data[CONF_PERSON]
         self._unsub_state: Any = None
+        self._unsub_settle: Any = None
         self._last_change_check: datetime | None = None
         self.source_stale = False
         self.last_heard: datetime | None = None
@@ -229,6 +268,9 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         if self._unsub_state:
             self._unsub_state()
             self._unsub_state = None
+        if self._unsub_settle:
+            self._unsub_settle()
+            self._unsub_settle = None
 
     async def _async_source_changed(self, event: Event[EventStateChangedData]) -> None:
         # GPS can update every few seconds; a country can't change that fast.
@@ -236,8 +278,18 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         if self._last_change_check and now - self._last_change_check < timedelta(seconds=CHANGE_CHECK_SECONDS):
             return
         self._last_change_check = now
-        changed = await self.async_sample(only_if_changed=True)
-        if changed:
+        if self.source_entity.startswith("sensor.") and phone_trackers(self.hass, self.source_entity):
+            if self._unsub_settle is None:
+                self._unsub_settle = async_call_later(self.hass, TRACKER_SETTLE_SECONDS, self._async_settled)
+            return
+        await self._async_sample_change()
+
+    async def _async_settled(self, _now: datetime) -> None:
+        self._unsub_settle = None
+        await self._async_sample_change()
+
+    async def _async_sample_change(self) -> None:
+        if await self.async_sample(only_if_changed=True):
             await self.async_request_refresh()
 
     # -- sampling -----------------------------------------------------------
@@ -265,6 +317,9 @@ class ResidencyCoordinator(DataUpdateCoordinator[PersonData]):
         self.source_stale = self.last_heard is not None and now - self.last_heard > timedelta(hours=limit)
         if self.source_stale:
             # A phone abroad with no data keeps showing the last country it reported. Don't record it again.
+            return False
+        if in_flight(self.hass, self.source_entity):
+            # Flying over a country isn't time in it. The gap this leaves is time in transit, as in flight mode.
             return False
         return await self.hass.async_add_executor_job(self._sample_blocking, state, now, only_if_changed)
 
