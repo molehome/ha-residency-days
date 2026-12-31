@@ -114,3 +114,6 @@ People attach diagnostics to public issues. The location source is shown only as
 
 **D30. Listed in HACS by default; 0.1.3 released for its README** (2026-12-29) - accepted.
 hacs/default #16853 was merged on 29 December. Reasons for the release: HACS shows the README inside the release, and 0.1.2's still told people to add a custom repository. Later releases reach HACS by themselves, with no further review.
+
+**D31. Readings taken on a plane are not recorded** (2026-12-31) - accepted.
+With WiFi on board, a phone can report the countries below, and a single reading was enough to count a day there: Iceland for Schengen, or the US on the way to Canada. Speed or altitude from the Companion app decides it. Jumps between readings don't: after a flight spent offline, the first reading on the ground is a jump too, and it must count. Speed and altitude are read, never stored. Only the Companion app is believed, because other trackers report km/h, knots or feet, and a car must not look like a plane. Readings are skipped rather than stored and marked, so a flight on WiFi gives the same result as one in flight mode. Readings recorded before 0.1.4 are left alone, since the record can't show which were in the air; `exclude_days` corrects them.

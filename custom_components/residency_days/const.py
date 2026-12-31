@@ -29,6 +29,11 @@ MAX_GAP_HOURS: Final = 12  # a reading holds across a silent gap only if the sam
 STALE_AWAY_HOURS: Final = 12
 STALE_HOME_HOURS: Final = 24
 MAX_GPS_ACCURACY_M: Final = 50_000
+# A phone this fast or this high is on a plane, and flying over a country is not time in it.
+FLIGHT_SPEED_MS: Final = 400 / 3.6  # 400 km/h: faster than ordinary trains, slower than a jet in the cruise
+FLIGHT_ALTITUDE_M: Final = 6_000  # above any road or railway
+# A geocoded sensor and its phone's tracker update separately, so give the tracker this long to catch up.
+TRACKER_SETTLE_SECONDS: Final = 30
 
 DB_FILENAME: Final = "residency_days.db"
 

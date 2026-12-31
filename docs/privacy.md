@@ -14,6 +14,7 @@ From that reading the integration works out a **country code** (ISO 3166-1 alpha
 - With GPS coordinates, the country is looked up in map data bundled with the integration and the time zone is the nearest zone centre in that country. **The coordinates are used in memory for that lookup and then discarded. They are never written to disk.**
 - When the person is in the `home` zone with no coordinates, Home Assistant's home location is used.
 - A reading with a GPS accuracy worse than 50 km is ignored.
+- The speed and altitude your phone's Companion app tracker reports are looked at, to ignore readings taken on a plane. **They are never stored.**
 
 A new row is written when the country changes, and otherwise at most about once an hour.
 
