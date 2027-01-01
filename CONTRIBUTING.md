@@ -37,3 +37,4 @@ If a change alters behaviour, storage, security controls or a past decision, upd
 - [docs/decisions.md](docs/decisions.md): add a new dated decision (don't rewrite old ones; mark them superseded)
 - [docs/privacy.md](docs/privacy.md): anything about what is stored, where, or who can access it
 - [docs/security.md](docs/security.md): controls and review results
+- [docs/backlog.md](docs/backlog.md): known problems not being worked on yet; remove an entry when it is dealt with
