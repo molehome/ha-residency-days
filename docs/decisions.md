@@ -117,3 +117,6 @@ hacs/default #16853 was merged on 29 December. Reasons for the release: HACS sho
 
 **D31. Readings taken on a plane are not recorded** (2026-12-31) - accepted.
 With WiFi on board, a phone can report the countries below, and a single reading was enough to count a day there: Iceland for Schengen, or the US on the way to Canada. Speed or altitude from the Companion app decides it. Jumps between readings don't: after a flight spent offline, the first reading on the ground is a jump too, and it must count. Speed and altitude are read, never stored. Only the Companion app is believed, because other trackers report km/h, knots or feet, and a car must not look like a plane. Readings are skipped rather than stored and marked, so a flight on WiFi gives the same result as one in flight mode. Readings recorded before 0.1.4 are left alone, since the record can't show which were in the air; `exclude_days` corrects them.
+
+**D32. People who help are thanked in the README** (2027-01-01) - accepted.
+It follows the All Contributors specification, so reports, ideas and testing count, not only commits, which are all that GitHub's own list shows. The table is made with its command-line tool rather than its GitHub app, which would need write access to the repository. The table starts with the first person added. See [CONTRIBUTING.md](../CONTRIBUTING.md#credit).

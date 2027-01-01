@@ -177,7 +177,7 @@ Full list of sources per jurisdiction, how verification works, and the map data:
 
 ## Contributing
 
-Rules are YAML data files, never code. See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: see [SECURITY.md](SECURITY.md).
+Rules are YAML data files, never code. See [CONTRIBUTING.md](CONTRIBUTING.md), which also says [how people are credited](CONTRIBUTING.md#credit). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Credits
 

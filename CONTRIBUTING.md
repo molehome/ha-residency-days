@@ -29,6 +29,30 @@ Day definitions: `any_part`, `fraction`, `midnight`, `full_day`.
 
 Pull requests that change `.github/workflows/`, `manifest.json` or any Python file get extra scrutiny.
 
+## Credit
+
+Reports and ideas count as much as code. Anyone who sends a useful bug report, idea, test, document or change can be thanked in the README's Contributors table, which follows the
+[All Contributors](https://github.com/all-contributors/all-contributors) specification. Nobody is listed yet, so the table isn't there. Being listed gives no access to the repository. Would you rather not be listed, or under another name? Say so in your issue or pull request, at any time.
+
+The maintainer decides who is added, and for what. The list is `.all-contributorsrc`. Don't edit the table by hand: with Node 22.22 or later, run this and send both files in a pull request.
+
+```bash
+npx @all-contributors/cli@7.2.2 add THEIR-GITHUB-NAME bug,ideas
+```
+
+The [emoji key](https://allcontributors.org/en/project/specification/emoji-key) has the words to use.
+
+**The first person to be added:** put this in `README.md`, above the licence, before running the command.
+
+```markdown
+## Contributors
+
+Thank you to everyone who has helped:
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+```
+
 ## Keeping the design documents current
 
 If a change alters behaviour, storage, security controls or a past decision, update the matching document in the same pull request:

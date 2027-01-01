@@ -1,0 +1,14 @@
+{
+  "projectName": "ha-residency-days",
+  "projectOwner": "molehome",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": [
+    "README.md"
+  ],
+  "imageSize": 80,
+  "contributorsPerLine": 7,
+  "commit": false,
+  "commitConvention": "none",
+  "contributors": []
+}
