@@ -343,7 +343,7 @@ async def test_countries_sensor_and_suggestion(hass: HomeAssistant) -> None:
     entry = await _setup(hass, DUBLIN, ["ie"])
     today = date.today()
     start = date(today.year, 1, 1)
-    end = min(start + timedelta(days=39), today - timedelta(days=1))
+    end = max(start, min(start + timedelta(days=39), today - timedelta(days=1)))  # on 1 January, yesterday is last year
     await hass.services.async_call(
         DOMAIN,
         "add_manual_days",
